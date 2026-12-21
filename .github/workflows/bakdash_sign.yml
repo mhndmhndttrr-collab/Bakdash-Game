@@ -1,0 +1,83 @@
+name: Build APK
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+      - uses: android-actions/setup-android@v3
+      - name: Build and Sign
+        run: |
+          test -f index.html || { echo "ERROR: index.html missing"; exit 1; }
+          mkdir -p app/src/main/assets app/src/main/java/com/bakdash/game app/src/main/res
+          cp index.html app/src/main/assets/index.html
+
+          cat << 'EOF' > app/src/main/AndroidManifest.xml
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://android.com"
+              package="com.bakdash.game"
+              android:versionCode="1"
+              android:versionName="1.0">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+              <application android:label="Bakdash" android:usesCleartextTraffic="true">
+                  <activity android:name=".MainActivity" android:exported="true" android:screenOrientation="portrait">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat << 'EOF' > app/src/main/java/com/bakdash/game/MainActivity.java
+          package com.bakdash.game;
+          import android.app.Activity;
+          import android.content.Intent;
+          import android.net.Uri;
+          import android.os.Bundle;
+          import android.webkit.*;
+
+          public class MainActivity extends Activity {
+              protected void onCreate(Bundle b) {
+                  super.onCreate(b);
+                  WebView w = new WebView(this);
+                  WebSettings s = w.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  w.setWebViewClient(new WebViewClient() {
+                      public boolean shouldOverrideUrlLoading(WebView v, String u) {
+                          if (u.startsWith("http")) {
+                              startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(u)));
+                              return true;
+                          }
+                          return false;
+                      }
+                  });
+                  setContentView(w);
+                  w.loadUrl("file:///android_asset/index.html");
+              }
+          }
+          EOF
+
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          PL=$(ls -d $ANDROID_HOME/platforms/android-* | tail -n 1)
+          mkdir -p b/g b/o b/d
+          $BT/aapt package -f -m -J b/g -M app/src/main/AndroidManifest.xml -S app/src/main/res -A app/src/main/assets -I $PL/android.jar
+          javac -source 1.8 -target 1.8 -bootclasspath $PL/android.jar -d b/o b/g/com/bakdash/game/R.java app/src/main/java/com/bakdash/game/MainActivity.java
+          $BT/d8 --output b/d b/o/com/bakdash/game/*.class
+          $BT/aapt package -f -M app/src/main/AndroidManifest.xml -S app/src/main/res -A app/src/main/assets -I $PL/android.jar -F raw.apk
+          cd b/d && zip -u ../../raw.apk classes.dex && cd ../..
+          $BT/zipalign -f -p 4 raw.apk aligned.apk
+          keytool -genkey -v -keystore k.jks -alias a -keyalg RSA -keysize 2048 -validity 10000 -storepass 123456 -keypass 123456 -dname "CN=Bakdash"
+          $BT/apksigner sign --ks k.jks --ks-pass pass:123456 --key-pass pass:123456 --out Bakdash_Final_Signed.apk aligned.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Bakdash_Final_Signed
+          path: Bakdash_Final_Signed.apk
