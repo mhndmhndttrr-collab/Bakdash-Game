@@ -1,0 +1,1310 @@
+<div id="bakdash-splash" style="position:fixed;inset:0;z-index:999999;background:radial-gradient(circle at center,#161b33 0%,#090b16 100%);display:flex;flex-direction:column;align-items:center;overflow:hidden;transition:opacity 0.6s ease;">
+  <div id="rope-wrap" style="display:flex;flex-direction:column;align-items:center;transform:translateY(-100%);animation:dropRope 1.5s cubic-bezier(0.22,1.28,0.36,1) forwards;">
+    <div style="width:4px;height:42vh;background:linear-gradient(to bottom,#ffd700,#ff8c00);box-shadow:0 0 12px #ffae00;"></div>
+    <div style="width:14px;height:14px;border-radius:50%;background:#ffd700;margin-top:-4px;box-shadow:0 0 10px #ffd700;"></div>
+    <div style="padding:14px 36px;margin-top:-2px;border-radius:18px;background:linear-gradient(135deg,#1e2749,#0f152b);border:3px solid #00e5ff;box-shadow:0 10px 30px rgba(0,229,255,0.45),inset 0 0 15px rgba(0,229,255,0.25);animation:swingTag 1.6s ease-in-out 1.4s infinite alternate;transform-origin:top center;">
+      <span style="font-family:sans-serif;font-size:48px;font-weight:900;color:#fff;text-shadow:0 0 15px #00e5ff,0 0 30px #0088ff;letter-spacing:2px;">مغامر الفضاء</span>
+    </div>
+  </div>
+</div>
+<style>
+@keyframes dropRope {
+  0% { transform: translateY(-100%); }
+  70% { transform: translateY(4%); }
+  85% { transform: translateY(-2%); }
+  100% { transform: translateY(0%); }
+}
+@keyframes swingTag {
+  0% { transform: rotate(-3deg); }
+  100% { transform: rotate(3deg); }
+}
+</style>
+<script>
+setTimeout(() => {
+  const s = document.getElementById('bakdash-splash');
+  if (s) { s.style.opacity = '0'; setTimeout(() => s.remove(), 650); }
+}, 3200);
+</script>
+<!DOCTYPE html>
+<html lang="ar" dir="ltr">
+<head><script>
+(function(){
+  try {
+    let m = document.cookie.match(/ra_max_lvl=(\d+)/);
+    if (m && (!localStorage.getItem("ra_max_lvl") || +m[1] > +localStorage.getItem("ra_max_lvl"))) {
+      localStorage.setItem("ra_max_lvl", m[1]);
+    }
+  } catch(e){}
+  setInterval(function(){
+    try {
+      let v = localStorage.getItem("ra_max_lvl");
+      if (v && +v > 1) document.cookie = "ra_max_lvl=" + v + "; max-age=315360000; path=/";
+    } catch(e){}
+  }, 1000);
+  window.addEventListener("load", function(){
+    setTimeout(function(){
+      let saved = +(localStorage.getItem("ra_max_lvl") || 1);
+      if (saved > 1 && typeof startLevel === "function") startLevel(saved);
+    }, 300);
+  });
+})();
+</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>مغامر الفضاء - Bakdash</title>
+<style>
+  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; margin: 0; padding: 0; touch-action: none; }
+  html, body { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(circle at 20% 20%, #2a0e5c 0%, #110524 45%, #06020d 100%); color: #fff; font-family: sans-serif; }
+  .screen { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 12px 10px; }
+  .screen.active { display: flex; }
+  .lang-btn { position: fixed; top: 12px; left: 12px; z-index: 2000; background: #2c1b4d; border: 1px solid #00e5ff; color: #00e5ff; padding: 6px 12px; border-radius: 10px; font-size: 13px; font-weight: bold; cursor: pointer; }
+  .brand-badge { display: flex; flex-direction: column; align-items: center; line-height: 1; }
+  .brand-crown { font-size: 20px; filter: drop-shadow(0 0 6px #ffea00); }
+  .brand-name { font-size: 18px; font-weight: 900; background: linear-gradient(90deg, #ffea00, #ff007f, #00e5ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .trophy-banner { background: #1a0f2e; border: 1px solid #3c226b; padding: 12px 20px; border-radius: 16px; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 360px; justify-content: center; }
+  .menu-cards { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 360px; margin-bottom: 25px; }
+  .card { background: linear-gradient(135deg, #241442, #170c2b); border: 2px solid #4a2b82; border-radius: 18px; padding: 11px 15px; display: flex; align-items: center; justify-content: space-between; cursor: pointer; }
+  .card:active { transform: scale(0.97); }
+  .card.locked { opacity: 0.55; border-color: #2c1b4d; }
+  .card-info h3 { font-size: 18px; color: #00e5ff; margin-bottom: 4px; }
+  .card-info p { font-size: 12px; color: #b8a8d8; }
+  .card-icon { font-size: 36px; }
+  .map-header { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; background: #1a0f2e; padding: 8px 14px; border-radius: 14px; margin-top: 34px; }
+  .map-grid { width: 100%; max-width: 380px; flex: 1; overflow-y: auto; touch-action: pan-y; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 10px 4px; margin: 8px 0; }
+  .lvl-btn { aspect-ratio: 1; background: #1f1238; border: 2px solid #3d246e; border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: bold; font-size: 15px; color: #fff; position: relative; }
+  .lvl-btn.unlocked { background: linear-gradient(135deg, #ff007f, #7928ca); border-color: #ffea00; box-shadow: 0 0 12px rgba(255,0,127,0.4); }
+  .lvl-btn.passed { background: #152e28; border-color: #00e676; color: #00e676; }
+  .lvl-btn.milestone::after { content: '🏆'; position: absolute; top: -6px; right: -4px; font-size: 14px; }
+  .top-bar { width: 100%; max-width: 380px; display: flex; justify-content: space-between; align-items: center; background: #1a0f2e; padding: 6px 12px; border-radius: 14px; border: 1px solid #321d59; margin-top: 34px; }
+  .stat { text-align: center; }
+  .stat-lbl { font-size: 10px; color: #a799c4; }
+  .stat-val { font-size: 16px; font-weight: bold; color: #00e5ff; }
+  .goals-bar { width: 100%; max-width: 380px; display: flex; justify-content: space-around; align-items: center; background: #1f1238; padding: 6px; border-radius: 12px; }
+  .goal-item { display: flex; align-items: center; gap: 5px; font-size: 15px; font-weight: bold; background: #120924; padding: 4px 10px; border-radius: 9px; }
+  .goal-item.done { border: 1px solid #00e676; color: #00e676; }
+  @keyframes boardGlow { 0%,100% { box-shadow: 0 0 25px rgba(255,0,127,0.45); border-color: #ff007f; } 50% { box-shadow: 0 0 38px rgba(0,229,255,0.65); border-color: #00e5ff; } }
+  #board { display: grid; grid-template-columns: repeat(8, 1fr); grid-template-rows: repeat(8, 1fr); gap: 5px; background: #1a0f2e; padding: 9px; border-radius: 16px; width: 92vw; max-width: 335px; aspect-ratio: 1; border: 2px solid #00e5ff; animation: boardGlow 3s infinite ease-in-out; }
+  .cell { background: #281845; border-radius: 7px; display: flex; align-items: center; justify-content: center; font-size: 16px; line-height: 1; overflow: hidden; width: 100%; height: 100%; transition: transform 0.06s; position: relative; }
+  .cell.filled { filter: brightness(1.15); border-radius: 5px; box-shadow: inset 2px 2px 3px rgba(255,255,255,0.65), inset -2px -3px 4px rgba(0,0,0,0.45), 0 3px 5px rgba(0,0,0,0.5); }
+  .cell.filled::before { content: ""; position: absolute; width: 54%; height: 54%; border-radius: 50%; background: rgba(255,255,255,0.12); box-shadow: inset 1px 1px 2px rgba(255,255,255,0.7), 1px 2px 3px rgba(0,0,0,0.45); pointer-events: none; }
+  .cell.stone { background: #4a5568 !important; border: 2px solid #718096; }
+  .cell.preview { opacity: 0.75; transform: scale(0.95); box-shadow: 0 0 12px #fff; }
+  .cell.clear-anim { transform: scale(1.3); background: #fff !important; }
+  .controls { width: 100%; max-width: 380px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  #dock { display: flex; justify-content: space-around; align-items: center; width: 100%; height: 92px; background: #1a0f2e; border-radius: 16px; padding: 6px; border: 1px solid rgba(0,229,255,0.35); }
+  .piece-slot { width: 90px; height: 90px; display: flex; align-items: center; justify-content: center; border-radius: 12px; border: 2px solid transparent; }
+  .piece-slot.selected { border-color: #00e5ff; background: rgba(0, 229, 255, 0.12); }
+  .mini-grid { display: grid; gap: 3px; pointer-events: none; }
+  .mini-cell { position: relative; width: 16px; height: 16px; border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 10px; box-shadow: inset 1px 1px 2px rgba(255,255,255,0.6), inset -1px -2px 2px rgba(0,0,0,0.45); }
+  .mini-cell::before { content: ""; position: absolute; width: 50%; height: 50%; border-radius: 50%; box-shadow: inset 1px 1px 1px rgba(255,255,255,0.6), 1px 1px 2px rgba(0,0,0,0.4); pointer-events: none; }
+  .btn-row { display: flex; gap: 8px; width: 100%; }
+  button.act { flex: 1; padding: 10px; border: none; border-radius: 11px; font-size: 14px; font-weight: bold; cursor: pointer; background: linear-gradient(135deg, #ff007f, #7928ca); color: #fff; }
+  button.sec { background: #2c1b4d; }
+  #drag-ghost { position: fixed; pointer-events: none; z-index: 999; display: none; gap: 5px; opacity: 0.92; }
+  .overlay { position: fixed; inset: 0; background: rgba(13, 6, 24, 0.94); display: none; flex-direction: column; align-items: center; justify-content: center; gap: 14px; z-index: 1000; text-align: center; padding: 20px; overflow: hidden; }
+  .bubble { position: fixed; bottom: -50px; font-size: 32px; pointer-events: none; z-index: 1100; animation: floatUp 2.6s ease-out forwards; }
+  @keyframes floatUp { 0% { transform: translateY(0) scale(0.6) rotate(0deg); opacity: 1; } 100% { transform: translateY(-115vh) scale(1.4) rotate(360deg); opacity: 0; } }
+  .l-hud { position: fixed; top: 48px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; z-index: 20; }
+  .l-box { background: rgba(26, 15, 46, 0.9); border: 1px solid #00e5ff; padding: 5px 10px; border-radius: 10px; text-align: center; }
+  .l-skin-bar { position: fixed; top: 96px; left: 10px; right: 10px; display: flex; justify-content: space-between; align-items: center; background: rgba(20, 10, 38, 0.9); border: 1px solid #ffea00; padding: 5px 10px; border-radius: 10px; z-index: 20; }
+.cell, .mini-cell { border-radius: 0px !important; box-sizing: border-box !important; transition: none !important; } #board { gap: 0px !important; padding: 4px !important; width: 98vw !important; max-width: 440px !important; border: 3px solid #2b8eff !important; box-shadow: 0 0 26px rgba(43, 142, 255, 0.7) !important; background-color: #030917 !important; background-image: radial-gradient(circle, rgba(255,255,255,0.95) 2.2px, transparent 4px), radial-gradient(circle, rgba(255,235,170,0.95) 1.6px, transparent 3px), radial-gradient(circle, rgba(255,255,255,0.85) 1.2px, transparent 2.5px) !important; background-size: 190px 190px, 140px 140px, 95px 95px !important; background-position: 35px 55px, 95px 25px, 15px 70px !important; } .cell:not(.filled) { background-color: rgba(5, 16, 36, 0.45) !important; } .cell.filled::before, .mini-cell::before { display: none !important; } .cell { border: 1px solid rgba(43, 142, 255, 0.22) !important; } .cell.filled, .mini-cell { border-style: solid !important; border-width: 7px !important; border-top-color: rgba(255, 255, 255, 0.58) !important; border-left-color: rgba(255, 255, 255, 0.30) !important; border-right-color: rgba(0, 0, 0, 0.32) !important; border-bottom-color: rgba(0, 0, 0, 0.58) !important; } .mini-cell { border-width: 5px !important; width: 31px !important; height: 31px !important; } .mini-grid { gap: 0px !important; } #dock { height: 118px !important; } .piece-slot.selected { border-color: transparent !important; background: transparent !important; }</style>
+<style id="space-master">
+html, body, div[id*="screen"], section[id*="screen"], .screen, #xo-screen, #hockey-screen, #laser-screen, #menu-screen {
+  background-color: #05081a !important;
+  background-image:
+    radial-gradient(2px 2px at 25px 35px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2px 2px at 95px 145px, #7dd3fc, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 165px 85px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(2.5px 2.5px at 235px 215px, #c084fc, rgba(0,0,0,0)),
+    radial-gradient(1.5px 1.5px at 305px 55px, #ffffff, rgba(0,0,0,0)),
+    radial-gradient(circle at 50% 20%, #1a1446 0%, #090c24 55%, #040614 100%) !important;
+  background-size: 340px 340px, 340px 340px, 340px 340px, 340px 340px, 340px 340px, 100% 100% !important;
+  color: #ffffff !important;
+}
+canvas {
+  background: transparent !important;
+  border: 2px solid #38bdf8 !important;
+  box-shadow: 0 0 18px rgba(56, 189, 248, 0.45) !important;
+  border-radius: 16px !important;
+}
+</style>
+<script id="space-canvas">
+(function(){
+  const origFillRect = CanvasRenderingContext2D.prototype.fillRect;
+  CanvasRenderingContext2D.prototype.fillRect = function(x, y, w, h) {
+    const fs = String(this.fillStyle).toLowerCase();
+    if (w >= this.canvas.width * 0.8 && h >= this.canvas.height * 0.8) {
+      if (fs === '#ffffff' || fs === 'white' || fs === 'rgb(255, 255, 255)' || fs.includes('245') || fs.includes('238')) {
+        this.clearRect(x, y, w, h);
+        return;
+      }
+    }
+    return origFillRect.call(this, x, y, w, h);
+  };
+})();
+</script>
+<style id="fix-dock-pieces">
+#dock {
+  display: flex !important;
+  justify-content: space-around !important;
+  align-items: center !important;
+  padding: 12px 6px !important;
+  min-height: 115px !important;
+  gap: 8px !important;
+}
+.piece-slot {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex: 1 !important;
+  min-width: 95px !important;
+  min-height: 95px !important;
+}
+.piece-slot > div {
+  display: grid !important;
+  gap: 3px !important;
+  transform: scale(0.88) !important;
+  transform-origin: center center !important;
+}
+.piece-slot .cell, .piece-slot [class*="block"], .piece-slot [class*="cell"] {
+  width: 20px !important;
+  height: 20px !important;
+  min-width: 20px !important;
+  min-height: 20px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+</style>
+</head>
+<body>
+<button class="lang-btn" id="lang-toggle" onclick="toggleLang()">🌐 English</button>
+<div id="lang-screen" class="screen active" style="justify-content:center; gap:26px;">
+  <div style="font-size:75px; filter:drop-shadow(0 0 20px #ffea00);">👑</div>
+  <h2 style="font-size:24px; color:#ffea00; text-align:center;">اختر اللغة / Choose Language</h2>
+  <div style="display:flex; flex-direction:column; gap:16px; width:260px;">
+    <button class="act" style="font-size:22px; padding:16px;" onclick="chooseStartLang('ar')"> عربي</button>
+    <button class="act" style="font-size:22px; padding:16px; background:linear-gradient(135deg, #00e5ff, #0072ff); color:#0d0618;" onclick="chooseStartLang('en')">🇬🇧 English</button>
+  </div>
+</div>
+
+<div id="splash-screen" class="screen" onclick="showScreen('menu-screen')" style="justify-content:center; gap:20px; cursor:pointer;">
+  <div style="font-size:80px; filter:drop-shadow(0 0 25px #ffea00);">👑</div>
+  <h1 class="t-brand" style="font-size:60px; font-weight:900; background:linear-gradient(90deg, #ffea00, #ff007f, #00e5ff); -webkit-background-clip:text; -webkit-text-fill-color:transparent;">مغامر الفضاء</h1>
+  <p id="t-tap" style="color:#ffea00; font-size:17px; font-weight:bold; margin-top:20px;">اضغط على الشاشة للدخول 👆</p>
+</div>
+
+<div id="menu-screen" class="screen">
+  <div class="brand-badge" style="margin-top:34px;"><span class="brand-crown" style="font-size:32px;">👑</span><span class="brand-name t-brand" style="font-size:32px;">مغامر الفضاء</span></div>
+  <div class="trophy-banner" id="trophy-display"></div>
+  <div class="menu-cards">
+    <div class="card" onclick="openMap()">
+      <div class="card-icon">🧩</div>
+      <div class="card-info"><h3 id="t-g1-title">1. مكعبات المجوهرات</h3><p id="t-g1-desc">100,000 مرحلة + كؤوس ملكية</p></div>
+    </div>
+    <div class="card" onclick="openLaser()">
+      <div class="card-icon">⚡</div>
+      <div class="card-info"><h3 id="t-g2-title">2. ليزر الكواكب ⚡</h3><p id="t-g2-desc">200 شكل ليزر + تدمير الكواكب</p></div>
+    </div>
+    <div class="card" onclick="openHockey()">
+      <div class="card-icon">🔥</div>
+      <div class="card-info"><h3 id="t-g3-title">3. الهوكي الهوائي 🏒</h3><p id="t-g3-desc">سهل • صعب • قوي • محترف</p></div>
+    </div>
+  </div>
+<div class="card" onclick="openXO()"><div class="card-icon">⭕</div><div class="card-info"><div class="card-title">4. إكس - أو (XO) ❌</div><div class="card-sub">سهل • صعب • قوي • محترف</div></div></div>
+</div>
+
+<div id="map-screen" class="screen">
+  <div class="map-header">
+    <button class="act sec" id="t-home" style="flex:none; padding:8px 12px;" onclick="showScreen('menu-screen')">🏠 الرئيسية</button>
+    <div class="brand-badge"><span class="brand-crown">👑</span><span class="brand-name t-brand">مغامر الفضاء</span></div>
+    <div style="font-weight:bold; color:#ffea00;" id="map-trophy-txt">🏆 0</div>
+  </div>
+  <div class="map-grid" id="map-grid"></div>
+  <div class="btn-row">
+    <button class="act sec" id="t-prev" onclick="changeMapPage(-1)">⬅️ السابق</button>
+    <button class="act" style="background:#00e5ff; color:#0d0618;" onclick="startLevel(maxUnlocked)"><span id="t-play-cur">العب</span> (<span id="cur-max-lbl">1</span>)</button>
+    <button class="act sec" id="t-next" onclick="changeMapPage(1)">التالي ➡️</button>
+  </div>
+</div>
+
+<div id="game-screen" class="screen">
+  <div class="top-bar">
+    <button class="act sec" id="t-levels" style="flex:none; padding:6px 10px; font-size:12px;" onclick="openMap()">🗺️ المراحل</button>
+    <div class="brand-badge"><span class="brand-crown">👑</span><span class="brand-name t-brand">مغامر الفضاء</span></div>
+    <div class="stat"><div class="stat-lbl" id="t-lvl-lbl">المرحلة</div><div class="stat-val" id="lvl-val" style="color:#ffea00">1</div></div>
+    <div class="stat"><div class="stat-lbl" id="t-score-lbl">النقاط</div><div class="stat-val" id="score-val">0</div></div>
+  </div>
+  <div class="goals-bar" id="goals-bar"></div>
+  <div id="board"></div>
+  <div class="controls">
+    <div id="dock">
+      <div class="piece-slot" data-slot="0"></div>
+      <div class="piece-slot" data-slot="1"></div>
+      <div class="piece-slot" data-slot="2"></div>
+    </div>
+    <div class="btn-row">
+      <button class="act" id="t-rot" onclick="rotateAll()">🔄 تدوير</button>
+      <button class="act sec" id="t-rst" onclick="startLevel(currentLevel)">🔁 إعادة</button>
+    </div>
+  </div>
+</div>
+
+<div id="laser-screen" class="screen" style="padding:0;">
+  <div class="l-hud">
+    <button class="act" style="flex:none; padding:6px 12px;" onclick="closeLaser()">🏠 الرئيسية</button>
+    <div class="brand-badge"><span class="brand-crown">👑</span><span class="brand-name t-brand">مغامر الفضاء</span></div>
+    <div class="l-box"><div style="font-size:10px; color:#aaa;">LVL</div><div id="l-pwr" style="font-weight:bold; color:#00e676;">1</div></div>
+    <div class="l-box"><div style="font-size:10px; color:#aaa;">SCORE</div><div id="l-sc" style="font-weight:bold; color:#00e5ff;">0</div></div>
+  </div>
+  <div class="l-skin-bar">
+    <button class="act sec" style="flex:none; padding:4px 10px;" onclick="changeLaserSkin(-1)">⬅️</button>
+    <div id="l-skin-lbl" style="font-weight:bold; color:#ffea00; font-size:13px;">1/200: دبدوب 🧸</div>
+    <button class="act sec" style="flex:none; padding:4px 10px;" onclick="changeLaserSkin(1)">➡️</button>
+  </div>
+  <canvas id="laserCanvas" style="width:100vw; height:100vh; display:block;"></canvas>
+  <div id="l-over" class="overlay">
+    <h2 style="color:#ff007f; font-size:28px;">💥 تحطمت المركبة!</h2>
+    <div id="l-final" style="font-size:20px; color:#00e5ff; font-weight:bold;">0</div>
+    <button class="act" style="width:220px; flex:none;" onclick="resetLaser()">العب مجدداً 🔁</button>
+    <button class="act sec" style="width:220px; flex:none;" onclick="closeLaser()">الرئيسية</button>
+  </div>
+</div>
+
+<div id="drag-ghost"></div>
+<div id="win-screen" class="overlay">
+  <div class="brand-badge"><span class="brand-crown" style="font-size:36px;">👑</span><span class="brand-name t-brand" style="font-size:36px;">مغامر الفضاء</span></div>
+  <h2 id="cheer-title" style="color:#00e676; font-size:30px;">🔥 تابع يا وحش!</h2>
+  <p id="win-msg" style="color:#e2e8f0; font-size:16px"></p>
+  <div id="cup-reward" style="font-size:19px; color:#ffea00; font-weight:bold;"></div>
+  <button class="act" id="t-next-lvl" style="width:230px; flex:none;" onclick="startLevel(currentLevel + 1)">المرحلة التالية ⬅️</button>
+  <button class="act sec" id="t-back-map" style="width:230px; flex:none;" onclick="openMap()">خريطة المراحل</button>
+</div>
+<div id="game-over" class="overlay">
+  <h2 id="t-over" style="color:#ff007f; font-size:28px;">💥 انتهت الحركات!</h2>
+  <button class="act" id="t-retry" style="width:220px; flex:none;" onclick="startLevel(currentLevel)">حاول مجدداً 🔁</button>
+  <button class="act sec" id="t-back-map2" style="width:220px; flex:none;" onclick="openMap()">خريطة المراحل</button>
+</div>
+<script>
+const SIZE = 8, MAX_LEVELS = 100000, PER_PAGE = 40;
+const COLORS = ['#ff007f', '#00e5ff', '#ff9100', '#00e676', '#d500f9', '#ffea00'];
+const GEMS = ['💎', '🪙', '🥈'];
+const BASIC_SHAPES = [[[1]],[[1,1]],[[1],[1]],[[1,1,1]],[[1],[1],[1]],[[1,1],[1,1]],[[1,1,1],[0,1,0]],[[1,0],[1,0],[1,1]],[[0,1],[0,1],[1,1]],[[1,1,0],[0,1,1]],[[0,1,1],[1,1,0]],[[1,1,1,1]],[[1],[1],[1],[1]]];
+const HARD_SHAPES = [[[1,1,1],[1,1,1],[1,1,1]],[[1,0,0],[1,0,0],[1,1,1]],[[0,0,1],[0,0,1],[1,1,1]],[[1,1,1,1,1]],[[1],[1],[1],[1],[1]],[[1,0,1],[1,1,1]]];
+
+let lang = localStorage.getItem('ra_lang') || 'ar';
+let maxUnlocked = +(localStorage.getItem('ra_max_lvl') || 1);
+let currentLevel = maxUnlocked, mapPage = Math.floor((maxUnlocked - 1) / PER_PAGE);
+let score = 0, grid = [], dock = [null, null, null], selectedIdx = 0, isDragging = false, lastValid = null;
+let goals = {}, collected = {};
+const boardEl = document.getElementById('board'), ghostEl = document.getElementById('drag-ghost');
+
+const TEXT = {
+  ar: { btn: '🌐 English', brand: 'مغامر الفضاء', tap: 'اضغط على الشاشة للدخول 👆', g1t: '1. مكعبات المجوهرات', g1d: '100,000 مرحلة + كؤوس ملكية', g2t: '2. ليزر الكواكب ⚡', g2d: '200 شكل ليزر + تدمير الكواكب', g3t: '3. الهوكي الهوائي 🏒', g3d: 'سهل • صعب • قوي • محترف', home: '🏠 الرئيسية', prev: '⬅️ السابق', next: 'التالي ➡️', playCur: 'العب', levels: '🗺️ المراحل', lvl: 'المرحلة', score: 'النقاط', rot: '🔄 تدوير', rst: '🔁 إعادة', nextLvl: 'المرحلة التالية ⬅️', backMap: 'خريطة المراحل', over: '💥 انتهت الحركات!', retry: 'حاول مجدداً 🔁', cupSub: 'كل 100 مرحلة = كأس جديد', cheers: ['تابع يا بطل!', 'تابع يا وحش!', 'أسطورة يا بطل!', 'مذهل يا وحش!'], ranks: ['كأس البرونز', 'كأس الفضة', 'كأس الذهب الخالص', 'تاج الألماس الملكي', 'كأس الأساطير الخالد'] },
+  en: { btn: '🌐 عربي', brand: 'مغامر الفضاء', tap: 'Tap Screen to Enter 👆', g1t: '1. Jewel Blocks', g1d: '100,000 Levels + Royal Trophies', g2t: '2. Planet Laser ⚡', g2d: '200 Laser Skins + Planet Blast', g3t: '3. Air Hockey 🏒', g3d: 'Easy • Hard • Strong • Pro', home: '🏠 Home', prev: '⬅️ Prev', next: 'Next ➡️', playCur: 'Play', levels: '🗺️ Levels', lvl: 'Level', score: 'Score', rot: '🔄 Rotate', rst: '🔁 Retry', nextLvl: 'Next Level ➡️', backMap: 'Level Map', over: '💥 Out of Moves!', retry: 'Try Again 🔁', cupSub: 'Every 100 Levels = New Trophy', cheers: ['Keep going Hero!', 'Keep going Beast!', 'Legend Hero!', 'Unstoppable Beast!'], ranks: ['Bronze Cup', 'Silver Cup', 'Pure Gold Cup', 'Royal Diamond Crown', 'Immortal Legend Cup'] }
+};
+
+function applyLang() {
+  const t = TEXT[lang];
+  document.getElementById('lang-toggle').innerText = t.btn;
+  document.querySelectorAll('.t-brand').forEach(el => el.innerText = t.brand);
+  document.getElementById('t-tap').innerText = t.tap;
+  document.getElementById('t-g1-title').innerText = t.g1t; document.getElementById('t-g1-desc').innerText = t.g1d;
+  document.getElementById('t-g2-title').innerText = t.g2t; document.getElementById('t-g2-desc').innerText = t.g2d;
+  document.getElementById('t-g3-title').innerText = t.g3t; document.getElementById('t-g3-desc').innerText = t.g3d;
+  document.getElementById('t-home').innerText = t.home; document.getElementById('t-prev').innerText = t.prev;
+  document.getElementById('t-next').innerText = t.next; document.getElementById('t-play-cur').innerText = t.playCur;
+  document.getElementById('t-levels').innerText = t.levels; document.getElementById('t-lvl-lbl').innerText = t.lvl;
+  document.getElementById('t-score-lbl').innerText = t.score; document.getElementById('t-rot').innerText = t.rot;
+  document.getElementById('t-rst').innerText = t.rst; document.getElementById('t-next-lvl').innerText = t.nextLvl;
+  document.getElementById('t-back-map').innerText = t.backMap; document.getElementById('t-back-map2').innerText = t.backMap;
+  document.getElementById('t-over').innerText = t.over; document.getElementById('t-retry').innerText = t.retry;
+  updateTrophyUI();
+}
+
+function chooseStartLang(l) {
+  lang = l; localStorage.setItem('ra_lang', lang);
+  applyLang(); showScreen('splash-screen');
+  speakCheer(l === 'ar' ? 'السلام عليكم!' : 'Welcome to Bakdash!');
+}
+function toggleLang() { lang = (lang === 'ar') ? 'en' : 'ar'; localStorage.setItem('ra_lang', lang); applyLang(); }
+
+function speakCheer(text) {
+  try {
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(text);
+      const vs = window.speechSynthesis.getVoices();
+      const tl = lang === 'ar' ? 'ar' : 'en';
+      const mv = vs.find(v => v.lang.toLowerCase().includes(tl) && (v.name.toLowerCase().includes('male') || v.name.includes('Majed') || v.name.includes('Tarik'))) || vs.find(v => v.lang.toLowerCase().includes(tl));
+      if (mv) u.voice = mv;
+      u.lang = lang === 'ar' ? 'ar-SA' : 'en-US'; u.rate = 0.88; u.pitch = 0.45;
+      window.speechSynthesis.speak(u);
+    }
+  } catch (e) {}
+}
+
+function spawnGiftBubbles() {
+  const icons = ['🎁', '🎈', '💎', '🪙', '✨', '🎉', '👑'];
+  for (let i = 0; i < 26; i++) {
+    setTimeout(() => {
+      const b = document.createElement('div'); b.className = 'bubble';
+      b.innerText = icons[Math.floor(Math.random() * icons.length)];
+      b.style.left = (Math.random() * 90 + 2) + 'vw';
+      b.style.animationDuration = (1.8 + Math.random() * 1.4) + 's';
+      document.body.appendChild(b); setTimeout(() => b.remove(), 3300);
+    }, i * 65);
+  }
+}
+
+function getTrophyInfo() {
+  const cups = Math.floor((maxUnlocked - 1) / 100), r = TEXT[lang].ranks;
+  let icon = '🥉', rank = r[0];
+  if (cups >= 1000) { icon = '🔥'; rank = r[4]; }
+  else if (cups >= 500) { icon = '👑'; rank = r[3]; }
+  else if (cups >= 100) { icon = '🏆'; rank = r[2]; }
+  else if (cups >= 10) { icon = '🥈'; rank = r[1]; }
+  return { cups, icon, rank };
+}
+
+function updateTrophyUI() {
+  const t = getTrophyInfo(), cw = lang === 'ar' ? 'كأس' : 'Trophies';
+  document.getElementById('trophy-display').innerHTML = `<span style="font-size:32px">${t.icon}</span><div><div style="font-weight:bold; color:#ffea00;">${t.rank}: ${t.cups} ${cw}</div><div style="font-size:12px; color:#b8a8d8;">${TEXT[lang].cupSub}</div></div>`;
+  document.getElementById('map-trophy-txt').innerText = `${t.icon} ${t.cups}`;
+  document.getElementById('cur-max-lbl').innerText = maxUnlocked;
+}
+
+function showScreen(id) { document.querySelectorAll('.screen').forEach(s => s.classList.remove('active')); document.getElementById(id).classList.add('active'); updateTrophyUI(); }
+function openMap() { mapPage = Math.floor((maxUnlocked - 1) / PER_PAGE); renderMap(); showScreen('map-screen'); }
+function changeMapPage(dir) { mapPage = Math.max(0, Math.min(Math.floor((MAX_LEVELS - 1) / PER_PAGE), mapPage + dir)); renderMap(); }
+function renderMap() {
+  const mg = document.getElementById('map-grid'); mg.innerHTML = '';
+  const start = mapPage * PER_PAGE + 1, end = Math.min(MAX_LEVELS, start + PER_PAGE - 1);
+  for (let i = start; i <= end; i++) {
+    const btn = document.createElement('div'), isU = i <= maxUnlocked, isP = i < maxUnlocked;
+    btn.className = 'lvl-btn' + (isP ? ' passed' : (isU ? ' unlocked' : '')) + (i % 100 === 0 ? ' milestone' : '');
+    btn.innerHTML = isU ? `<span>${i}</span><span style="font-size:11px">${isP ? '✅' : '▶️'}</span>` : `<span>${i}</span><span style="font-size:12px">🔒</span>`;
+    if (isU) btn.onclick = () => startLevel(i);
+    mg.appendChild(btn);
+  }
+}
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSound(type) {
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.connect(g); g.connect(audioCtx.destination);
+  if (type === 'pick') {
+    o.type = 'sine'; o.frequency.setValueAtTime(520, now); o.frequency.exponentialRampToValueAtTime(880, now + 0.06);
+    g.gain.setValueAtTime(0.3, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.06); o.start(now); o.stop(now + 0.06);
+  } else if (type === 'place') {
+    o.type = 'triangle'; o.frequency.setValueAtTime(160, now); o.frequency.exponentialRampToValueAtTime(55, now + 0.14);
+    g.gain.setValueAtTime(0.5, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.14); o.start(now); o.stop(now + 0.14);
+  } else if (type === 'blast') {
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(150, now); o.frequency.exponentialRampToValueAtTime(32, now + 0.4);
+    g.gain.setValueAtTime(0.6, now); g.gain.exponentialRampToValueAtTime(0.01, now + 0.4); o.start(now); o.stop(now + 0.4);
+  } else if (type === 'win') {
+    [523, 659, 784, 1046, 1318].forEach((f, i) => {
+      const oc = audioCtx.createOscillator(), gc = audioCtx.createGain();
+      oc.type = 'triangle'; oc.frequency.setValueAtTime(f, now + i * 0.09);
+      gc.gain.setValueAtTime(0.4, now + i * 0.09); gc.gain.exponentialRampToValueAtTime(0.01, now + i * 0.09 + 0.3);
+      oc.connect(gc); gc.connect(audioCtx.destination); oc.start(now + i * 0.09); oc.stop(now + i * 0.09 + 0.3);
+    });
+  }
+}
+
+function startLevel(lvl) {
+  currentLevel = lvl; showScreen('game-screen');
+  grid = Array.from({length: SIZE}, () => Array(SIZE).fill(null));
+  document.getElementById('lvl-val').innerText = currentLevel;
+  document.getElementById('win-screen').style.display = 'none'; document.getElementById('game-over').style.display = 'none';
+  const req = Math.min(25, 1 + Math.floor(currentLevel * 0.8));
+  goals = { '💎': req, '🪙': req + 1, '🥈': req + 1 }; collected = { '💎': 0, '🪙': 0, '🥈': 0 };
+  const stones = currentLevel === 1 ? 0 : Math.min(18, Math.floor(currentLevel * 0.7));
+  let placed = 0;
+  while (placed < stones) { const r = Math.floor(Math.random() * SIZE), c = Math.floor(Math.random() * SIZE); if (!grid[r][c]) { grid[r][c] = { color: '#4a5568', item: '🔒', stone: true }; placed++; } }
+  const initGems = Math.min(14, 5 + Math.floor(currentLevel * 0.5));
+  let gPlaced = 0;
+
+while (gPlaced < initGems) { const r = Math.floor(Math.random() * SIZE), c = Math.floor(Math.random() * SIZE); if (!grid[r][c]) { grid[r][c] = { color: COLORS[gPlaced % COLORS.length], item: GEMS[gPlaced % 3], stone: false }; gPlaced++; } }
+renderGoals(); renderBoard(); spawnDock();
+}
+function renderGoals() {
+const bar = document.getElementById('goals-bar'); bar.innerHTML = '';
+GEMS.forEach(g => { const div = document.createElement('div'); div.className = 'goal-item' + (collected[g] >= goals[g] ? ' done' : ''); div.innerHTML = `<span>${g}</span><span>${Math.min(collected[g], goals[g])}/${goals[g]}</span>`; bar.appendChild(div); });
+}
+function renderBoard() {
+boardEl.innerHTML = '';
+for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) {
+const cell = document.createElement('div'), d = grid[r][c];
+cell.className = 'cell' + (d ? (d.stone ? ' stone' : ' filled') : ''); cell.dataset.r = r; cell.dataset.c = c;
+if (d) { cell.style.background = d.color; if (d.item) cell.innerText = d.item; }
+cell.addEventListener('click', () => { const s = findSmartSnap(selectedIdx, r, c); if (s) placePiece(selectedIdx, s.r, s.c); });
+boardEl.appendChild(cell);
+}
+}
+function spawnDock() {
+const pool = currentLevel >= 4 ? BASIC_SHAPES.concat(HARD_SHAPES) : BASIC_SHAPES;
+for (let i = 0; i < 3; i++) dock[i] = { shape: pool[Math.floor(Math.random() * pool.length)], color: COLORS[Math.floor(Math.random() * COLORS.length)], gem: Math.random() < 0.7 ? GEMS[Math.floor(Math.random() * GEMS.length)] : null };
+selectedIdx = 0; renderDock(); checkGameOver();
+}
+function renderDock() {
+document.querySelectorAll('.piece-slot').forEach((slot, idx) => {
+slot.innerHTML = ''; slot.classList.toggle('selected', idx === selectedIdx && dock[idx] !== null);
+const p = dock[idx]; if (!p) return;
+const mg = document.createElement('div'); mg.className = 'mini-grid'; mg.style.gridTemplateColumns = 'repeat(' + p.shape[0].length + ', 16px)';
+let shown = false;
+p.shape.forEach(row => row.forEach(v => { const mc = document.createElement('div'); mc.className = 'mini-cell'; if (v) { mc.style.background = p.color; if (p.gem && !shown) { mc.innerText = p.gem; shown = true; } } mg.appendChild(mc); }));
+slot.appendChild(mg);
+});
+}
+function rotateMat(m) { return m[0].map((_, i) => m.map(r => r[i]).reverse()); }
+function rotateAll() { playSound('pick'); for (let i = 0; i < 3; i++) if (dock[i]) dock[i].shape = rotateMat(dock[i].shape); renderDock(); checkGameOver(); }
+function canPlace(s, sr, sc) { for (let r = 0; r < s.length; r++) for (let c = 0; c < s[0].length; c++) if (s[r][c]) { const nr = sr + r, nc = sc + c; if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE || grid[nr][nc]) return false; } return true; }
+function findSmartSnap(idx, tr, tc) { const p = dock[idx]; if (!p) return null; if (canPlace(p.shape, tr, tc)) return { r: tr, c: tc }; const offs = [[0,1],[0,-1],[1,0],[-1,0],[1,1],[1,-1],[-1,1],[-1,-1]]; for (const [dr, dc] of offs) if (canPlace(p.shape, tr + dr, tc + dc)) return { r: tr + dr, c: tc + dc }; return null; }
+function placePiece(idx, r, c) {
+const p = dock[idx]; if (!p || !canPlace(p.shape, r, c)) return;
+playSound('place'); let cnt = 0, gPlaced = false;
+for (let pr = 0; pr < p.shape.length; pr++) for (let pc = 0; pc < p.shape[0].length; pc++) if (p.shape[pr][pc]) { const item = (p.gem && !gPlaced) ? p.gem : null; if (item) gPlaced = true; grid[r + pr][c + pc] = { color: p.color, item, stone: false }; cnt++; }
+score += cnt * 10; document.getElementById('score-val').innerText = score; dock[idx] = null; selectedIdx = dock.findIndex(x => x !== null);
+renderBoard(); renderDock(); checkLines(); if (dock.every(x => x === null)) spawnDock(); else checkGameOver();
+}
+function clearPrev() { document.querySelectorAll('.cell.preview').forEach(el => { el.classList.remove('preview'); const d = grid[el.dataset.r][el.dataset.c]; el.style.background = d ? d.color : ''; }); }
+function startDrag(idx, x, y) {
+const p = dock[idx]; if (!p) return;
+playSound('pick'); selectedIdx = idx; isDragging = true; lastValid = null; renderDock();
+const cs = (boardEl.getBoundingClientRect().width - 18) / SIZE - 4;
+ghostEl.style.display = 'grid'; ghostEl.style.gridTemplateColumns = 'repeat(' + p.shape[0].length + ',' + cs + 'px)'; ghostEl.innerHTML = '';
+p.shape.forEach(row => row.forEach(v => { const gc = document.createElement('div'); gc.style.width = cs + 'px'; gc.style.height = cs + 'px'; gc.style.borderRadius = '7px'; if (v) gc.style.background = p.color; ghostEl.appendChild(gc); }));
+updateDrag(x, y);
+}
+function updateDrag(x, y) {
+const p = dock[selectedIdx]; if (!p) return;
+const rect = boardEl.getBoundingClientRect(), cs = rect.width / SIZE, liftY = y - (cs * 2.1);
+ghostEl.style.left = (x - (p.shape[0].length * cs / 2)) + 'px'; ghostEl.style.top = (liftY - (p.shape.length * cs / 2)) + 'px';
+clearPrev(); lastValid = null;
+const tr = Math.round((liftY - rect.top - (p.shape.length * cs / 2)) / cs), tc = Math.round((x - rect.left - (p.shape[0].length * cs / 2)) / cs);
+const snap = findSmartSnap(selectedIdx, tr, tc);
+if (snap) { lastValid = snap; for (let pr = 0; pr < p.shape.length; pr++) for (let pc = 0; pc < p.shape[0].length; pc++) if (p.shape[pr][pc]) { const cell = boardEl.children[(snap.r + pr) * SIZE + (snap.c + pc)]; cell.classList.add('preview'); cell.style.background = p.color; } }
+}
+function endDrag() { if (!isDragging) return; isDragging = false; ghostEl.style.display = 'none'; clearPrev(); if (lastValid) placePiece(selectedIdx, lastValid.r, lastValid.c); lastValid = null; }
+document.querySelectorAll('.piece-slot').forEach(slot => { const idx = +slot.dataset.slot; slot.addEventListener('touchstart', e => { e.preventDefault(); startDrag(idx, e.touches[0].clientX, e.touches[0].clientY); }, {passive: false}); slot.addEventListener('mousedown', e => startDrag(idx, e.clientX, e.clientY)); });
+window.addEventListener('touchmove', e => { if (isDragging) { e.preventDefault(); updateDrag(e.touches[0].clientX, e.touches[0].clientY); } }, {passive: false});
+window.addEventListener('mousemove', e => { if (isDragging) updateDrag(e.clientX, e.clientY); });
+window.addEventListener('touchend', endDrag); window.addEventListener('mouseup', endDrag);
+function checkLines() {
+let rows = [], cols = [];
+for (let r = 0; r < SIZE; r++) if (grid[r].every(c => c !== null)) rows.push(r);
+for (let c = 0; c < SIZE; c++) { let f = true; for (let r = 0; r < SIZE; r++) if (!grid[r][c]) f = false; if (f) cols.push(c); }
+const tot = rows.length + cols.length;
+if (tot > 0) {
+playSound('blast'); const toClear = new Set();
+rows.forEach(r => { for (let c = 0; c < SIZE; c++) toClear.add(r + ',' + c); });
+cols.forEach(c => { for (let r = 0; r < SIZE; r++) toClear.add(r + ',' + c); });
+toClear.forEach(key => { const [r, c] = key.split(',').map(Number), d = grid[r][c]; if (d && d.item && collected[d.item] !== undefined) collected[d.item]++; boardEl.children[r * SIZE + c].classList.add('clear-anim'); grid[r][c] = null; });
+score += tot * 120 * tot; document.getElementById('score-val').innerText = score; renderGoals();
+setTimeout(() => {
+renderBoard();
+if (GEMS.every(g => collected[g] >= goals[g])) {
+playSound('win'); spawnGiftBubbles();
+const chList = TEXT[lang].cheers, cheer = chList[currentLevel % chList.length];
+document.getElementById('cheer-title').innerText = '🔥 ' + cheer; speakCheer(cheer);
+let gotCup = false;
+if (currentLevel === maxUnlocked) { if (maxUnlocked % 100 === 0) gotCup = true; maxUnlocked++; localStorage.setItem('ra_max_lvl', maxUnlocked); }
+updateTrophyUI();
+document.getElementById('win-msg').innerText = lang === 'ar' ? `أنهيت المرحلة ${currentLevel} وفتحت المرحلة ${currentLevel + 1}!` : `Level ${currentLevel} Completed! Level ${currentLevel + 1} Unlocked!`;
+document.getElementById('cup-reward').innerText = gotCup ? (lang === 'ar' ? `🎉 مبروك! حصلت على كأس جديد (${getTrophyInfo().rank})!` : `🎉 Congrats! New Trophy Unlocked (${getTrophyInfo().rank})!`) : '';
+document.getElementById('win-screen').style.display = 'flex';
+}
+}, 180);
+}
+}
+function checkGameOver() {
+const act = dock.filter(x => x !== null); if (!act.length) return;
+let ok = false;
+for (const p of act) { let s = p.shape; for (let rot = 0; rot < 4; rot++) { for (let r = 0; r < SIZE; r++) for (let c = 0; c < SIZE; c++) if (canPlace(s, r, c)) ok = true; s = rotateMat(s); } }
+if (!ok) document.getElementById('game-over').style.display = 'flex';
+}
+const lCanvas = document.getElementById('laserCanvas'), lCtx = lCanvas.getContext('2d');
+const L_ICONS = ['🧸','👑','🐉','🚀','⚡','💎','🦁','🤖','🐯','🦅','🔥','🛸','🐺','🦈','🦖','🦄','🎯','🔮','⚔️','🛡️'];
+const L_COLORS = ['#ff007f','#00e5ff','#ffea00','#00e676','#d500f9','#ff9100','#ff1744','#00b0ff','#76ff03','#f50057'];
+let lSkinIdx = +(localStorage.getItem('bk_lskin') || 0), lActive = false, lOver = false;
+let lPlayer = { x: 180, y: 500, r: 26 }, lShots = [], lEnemies = [], lScore = 0, lKilled = 0, lPwr = 1, lFrame = 0;
+function changeLaserSkin(d) {
+lSkinIdx = (lSkinIdx + d + 200) % 200; localStorage.setItem('bk_lskin', lSkinIdx);
+document.getElementById('l-skin-lbl').innerText = `${lSkinIdx + 1}/200: ${L_ICONS[lSkinIdx % L_ICONS.length]}`;
+playSound('pick');
+}
+function openLaser() {
+showScreen('laser-screen');
+lCanvas.width = window.innerWidth; lCanvas.height = window.innerHeight;
+lPlayer.x = lCanvas.width / 2; lPlayer.y = lCanvas.height - 75;
+document.getElementById('l-skin-lbl').innerText = `${lSkinIdx + 1}/200: ${L_ICONS[lSkinIdx % L_ICONS.length]}`;
+resetLaser();
+if (!lActive) { lActive = true; laserLoop(); }
+}
+function closeLaser() { lOver = true; showScreen('menu-screen'); }
+function resetLaser() { lPlayer.x = lCanvas.width / 2; lPlayer.y = lCanvas.height - 75; lShots = []; lEnemies = []; lScore = 0; lKilled = 0; lPwr = 1; lOver = false; document.getElementById('l-sc').innerText = '0'; document.getElementById('l-pwr').innerText = '1'; document.getElementById('l-over').style.display = 'none'; }
+
+lCanvas.addEventListener('touchmove', e => { e.preventDefault(); if (!lOver) { lPlayer.x = Math.max(30, Math.min(lCanvas.width - 30, e.touches[0].clientX)); lPlayer.y = Math.max(140, Math.min(lCanvas.height - 40, e.touches[0].clientY - 40)); } }, {passive: false});
+lCanvas.addEventListener('touchstart', e => { e.preventDefault(); if (!lOver) { lPlayer.x = Math.max(30, Math.min(lCanvas.width - 30, e.touches[0].clientX)); lPlayer.y = Math.max(140, Math.min(lCanvas.height - 40, e.touches[0].clientY - 40)); } }, {passive: false});
+lCanvas.addEventListener('mousemove', e => { if (!lOver) { lPlayer.x = Math.max(30, Math.min(lCanvas.width - 30, e.clientX)); lPlayer.y = Math.max(140, Math.min(lCanvas.height - 40, e.clientY - 40)); } });
+function laserLoop() {
+const W = lCanvas.width, H = lCanvas.height;
+lCtx.clearRect(0, 0, W, H);
+if (!lOver && document.getElementById('laser-screen').classList.contains('active')) {
+lFrame++;
+const col = L_COLORS[lSkinIdx % L_COLORS.length], lCol = L_COLORS[(lSkinIdx + 3) % L_COLORS.length];
+if (lFrame % Math.max(7, 13 - lPwr) === 0) {
+const y = lPlayer.y - 25;
+if (lPwr === 1) lShots.push({ x: lPlayer.x, y, vx: 0, vy: -14, dmg: 1, c: lCol });
+else if (lPwr === 2) { lShots.push({ x: lPlayer.x - 14, y, vx: 0, vy: -15, dmg: 1, c: lCol }); lShots.push({ x: lPlayer.x + 14, y, vx: 0, vy: -15, dmg: 1, c: lCol }); }
+else { [-22, -7, 7, 22].forEach((ox, i) => lShots.push({ x: lPlayer.x + ox, y, vx: (i - 1.5) * 0.7, vy: -16, dmg: 1 + Math.floor(lPwr / 3), c: lCol })); }
+}
+if (lFrame % Math.max(24, 55 - Math.floor(lKilled / 4)) === 0) {
+const types = [{ i: '🪨', hp: 2, r: 22, p: 10 }, { i: '☄️', hp: 4, r: 26, p: 25 }, { i: '🌕', hp: 8, r: 32, p: 50 }, { i: '🪐', hp: 14, r: 38, p: 100 }];
+const t = types[Math.floor(Math.random() * Math.min(types.length, 1 + Math.floor(lPwr / 2)))];
+const hp = Math.ceil(t.hp * (1 + Math.floor(lKilled / 20) * 0.4));
+lEnemies.push({ x: Math.random() * (W - 70) + 35, y: -40, r: t.r, i: t.i, hp, maxHp: hp, p: t.p, vy: 2 + Math.random() * 1.5 });
+}
+lCtx.save(); lCtx.shadowBlur = 20; lCtx.shadowColor = col; lCtx.fillStyle = col;
+lCtx.beginPath(); lCtx.arc(lPlayer.x, lPlayer.y, lPlayer.r, 0, Math.PI * 2); lCtx.fill();
+lCtx.font = '32px sans-serif'; lCtx.textAlign = 'center'; lCtx.textBaseline = 'middle';
+lCtx.fillText(L_ICONS[lSkinIdx % L_ICONS.length], lPlayer.x, lPlayer.y + 2); lCtx.restore();
+for (let i = lShots.length - 1; i >= 0; i--) {
+const s = lShots[i]; s.x += s.vx; s.y += s.vy;
+lCtx.fillStyle = '#fff'; lCtx.shadowBlur = 10; lCtx.shadowColor = s.c;
+lCtx.fillRect(s.x - 3, s.y, 6, 22); lCtx.shadowBlur = 0;
+if (s.y < -30) lShots.splice(i, 1);
+}
+for (let i = lEnemies.length - 1; i >= 0; i--) {
+const e = lEnemies[i]; e.y += e.vy;
+lCtx.font = (e.r * 1.7) + 'px sans-serif'; lCtx.textAlign = 'center'; lCtx.textBaseline = 'middle';
+lCtx.fillText(e.i, e.x, e.y);
+for (let j = lShots.length - 1; j >= 0; j--) {
+const s = lShots[j];
+if (Math.hypot(s.x - e.x, s.y - e.y) < e.r + 8) {
+e.hp -= s.dmg; lShots.splice(j, 1);
+if (e.hp <= 0) {
+playSound('blast'); lScore += e.p; lKilled++;
+document.getElementById('l-sc').innerText = lScore;
+lPwr = Math.min(8, 1 + Math.floor(lKilled / 8));
+document.getElementById('l-pwr').innerText = lPwr;
+lEnemies.splice(i, 1); break;
+}
+}
+}
+if (lEnemies[i] && Math.hypot(lPlayer.x - e.x, lPlayer.y - e.y) < lPlayer.r + e.r - 8) {
+lOver = true; playSound('blast');
+document.getElementById('l-final').innerText = 'Score: ' + lScore;
+document.getElementById('l-over').style.display = 'flex';
+}
+if (lEnemies[i] && e.y > H + 50) lEnemies.splice(i, 1);
+}
+}
+requestAnimationFrame(laserLoop);
+}
+applyLang();
+</script>
+
+</html>
+<div id="hockey-screen" class="screen" style="padding:0; background:#e6dec8;">
+  <div style="width:100%; max-width:400px; display:flex; justify-content:space-between; align-items:center; padding:45px 14px 8px;">
+    <button onclick="closeHockey()" style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; border-radius:50%; width:40px; height:40px; font-size:18px; font-weight:bold; cursor:pointer;">🏠</button>
+    <div style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; padding:6px 24px; border-radius:20px; font-size:18px; font-weight:bold;">الهوكي الهوائي 🏒</div>
+    <button onclick="resetHockey()" style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer;">🔄</button>
+  </div>
+  <div style="width:90%; max-width:360px; display:flex; align-items:center; background:#fff; border:2px solid #2d4a4a; border-radius:20px; overflow:hidden; margin-bottom:8px; height:38px;">
+    <div id="h-ai-sc" style="flex:1; text-align:center; font-weight:bold; font-size:20px; color:#ff1744;">0</div>
+    <button id="h-diff-btn" onclick="cycleHockeyDiff()" style="flex:1.4; height:100%; background:#dcdcdc; border:none; border-left:1px solid #aaa; border-right:1px solid #aaa; font-weight:bold; font-size:16px; color:#111; cursor:pointer;">سهل</button>
+    <div id="h-pl-sc" style="flex:1; text-align:center; font-weight:bold; font-size:20px; color:#0066ff;">0</div>
+  </div>
+  <canvas id="hockeyCanvas" style="width:92vw; max-width:370px; height:74vh; background:#ffffff; border-radius:6px; box-shadow:0 4px 15px rgba(0,0,0,0.25); display:block;"></canvas>
+  <div id="h-over" class="overlay">
+    <h2 id="h-win-txt" style="color:#ffea00; font-size:30px;">🏆 مبروك الفوز!</h2>
+    <div id="h-final-sc" style="font-size:22px; color:#00e5ff; font-weight:bold;">7 - 0</div>
+    <button class="act" style="width:220px; flex:none;" onclick="resetHockey()">مباراة جديدة 🏒</button>
+    <button class="act sec" style="width:220px; flex:none;" onclick="closeHockey()">الرئيسية</button>
+  </div>
+</div>
+
+<script>
+const hCanvas = document.getElementById('hockeyCanvas'), hCtx = hCanvas.getContext('2d');
+const H_DIFFS = [
+  { name: 'سهل', spd: 3.2, power: 0.9 },
+  { name: 'صعب', spd: 5.5, power: 1.1 },
+  { name: 'قوي', spd: 8.2, power: 1.25 },
+  { name: 'محترف', spd: 12.0, power: 1.4 }
+];
+let hDiffIdx = 0, hActive = false, hOver = false, hPlSc = 0, hAiSc = 0;
+let hPl = { x: 180, y: 450, vx: 0, vy: 0, r: 28 };
+let hAi = { x: 180, y: 90, vx: 0, vy: 0, r: 28 };
+let hPuck = { x: 180, y: 270, vx: 0, vy: 0, r: 19 };
+
+function cycleHockeyDiff() {
+  hDiffIdx = (hDiffIdx + 1) % H_DIFFS.length;
+  document.getElementById('h-diff-btn').innerText = H_DIFFS[hDiffIdx].name;
+  playSound('pick');
+  resetHockey();
+}
+function openHockey() {
+  showScreen('hockey-screen');
+  const rect = hCanvas.getBoundingClientRect();
+  hCanvas.width = rect.width || 350;
+  hCanvas.height = rect.height || 540;
+  resetHockey();
+  if (!hActive) { hActive = true; hockeyLoop(); }
+}
+function closeHockey() { hOver = true; showScreen('menu-screen'); }
+function resetHockey() {
+  hPlSc = 0; hAiSc = 0; hOver = false;
+  document.getElementById('h-pl-sc').innerText = '0';
+  document.getElementById('h-ai-sc').innerText = '0';
+  document.getElementById('h-over').style.display = 'none';
+  resetHockeyRound(1);
+}
+function resetHockeyRound(dir) {
+  const W = hCanvas.width, H = hCanvas.height;
+  hPl.x = W / 2; hPl.y = H - 85; hPl.vx = 0; hPl.vy = 0;
+  hAi.x = W / 2; hAi.y = 85; hAi.vx = 0; hAi.vy = 0;
+  hPuck.x = W / 2; hPuck.y = H / 2 + (dir * 35);
+  hPuck.vx = 0; hPuck.vy = 0;
+}
+
+function moveHockeyPlayer(clientX, clientY) {
+  if (hOver) return;
+  const rect = hCanvas.getBoundingClientRect();
+  const x = clientX - rect.left, y = clientY - rect.top;
+  const W = hCanvas.width, H = hCanvas.height;
+  const nx = Math.max(hPl.r + 4, Math.min(W - hPl.r - 4, x));
+  const ny = Math.max(H / 2 + hPl.r, Math.min(H - hPl.r - 4, y));
+  hPl.vx = (nx - hPl.x) * 0.75;
+  hPl.vy = (ny - hPl.y) * 0.75;
+  hPl.x = nx; hPl.y = ny;
+}
+
+hCanvas.addEventListener('touchmove', e => { e.preventDefault(); moveHockeyPlayer(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+hCanvas.addEventListener('touchstart', e => { e.preventDefault(); moveHockeyPlayer(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+hCanvas.addEventListener('mousemove', e => moveHockeyPlayer(e.clientX, e.clientY));
+
+function hitPuck(mallet, pwr) {
+  const dx = hPuck.x - mallet.x, dy = hPuck.y - mallet.y, dist = Math.hypot(dx, dy);
+  if (dist < mallet.r + hPuck.r && dist > 0) {
+    const nx = dx / dist, ny = dy / dist;
+    hPuck.x = mallet.x + nx * (mallet.r + hPuck.r + 1);
+    hPuck.y = mallet.y + ny * (mallet.r + hPuck.r + 1);
+    const force = 12 * pwr;
+    hPuck.vx = nx * force + mallet.vx * 0.85;
+    hPuck.vy = ny * force + mallet.vy * 0.85;
+    const spd = Math.hypot(hPuck.vx, hPuck.vy);
+    if (spd > 24) { hPuck.vx = (hPuck.vx / spd) * 24; hPuck.vy = (hPuck.vy / spd) * 24; }
+    playSound('place');
+  }
+}
+
+function hockeyLoop() {
+  const W = hCanvas.width, H = hCanvas.height;
+  hCtx.clearRect(0, 0, W, H);
+  if (!hOver && document.getElementById('hockey-screen').classList.contains('active')) {
+    const goalW = W * 0.42, goalX = (W - goalW) / 2;
+
+    // رسم الملعب الأبيض المطابق للصورة تماماً
+    hCtx.strokeStyle = '#222'; hCtx.lineWidth = 3;
+    hCtx.setLineDash([12, 10]);
+    hCtx.beginPath(); hCtx.moveTo(0, H / 2); hCtx.lineTo(W, H / 2); hCtx.stroke();
+    hCtx.setLineDash([]);
+
+    // دائرة المنتصف
+    hCtx.beginPath(); hCtx.arc(W / 2, H / 2, 46, 0, Math.PI * 2); hCtx.stroke();
+    hCtx.fillStyle = '#222'; hCtx.beginPath(); hCtx.arc(W / 2, H / 2, 9, 0, Math.PI * 2); hCtx.fill();
+
+    // نصف دائرة المرمى العلوي (أزرق) وخط المرمى (أحمر)
+    hCtx.strokeStyle = '#0066ff'; hCtx.lineWidth = 4;
+    hCtx.beginPath(); hCtx.arc(W / 2, 0, goalW / 2, 0, Math.PI); hCtx.stroke();
+    hCtx.fillStyle = '#ff1744'; hCtx.fillRect(goalX, 0, goalW, 6);
+
+    // نصف دائرة المرمى السفلي (أحمر) وخط المرمى (أزرق)
+    hCtx.strokeStyle = '#ff1744'; hCtx.lineWidth = 4;
+    hCtx.beginPath(); hCtx.arc(W / 2, H, goalW / 2, Math.PI, Math.PI * 2); hCtx.stroke();
+    hCtx.fillStyle = '#0066ff'; hCtx.fillRect(goalX, H - 6, goalW, 6);
+
+    // حركة ذكاء الخصم حسب المستوى (سهل، صعب، قوي، محترف)
+    const diff = H_DIFFS[hDiffIdx];
+    let tx = W / 2, ty = 75;
+    if (hPuck.y < H / 2 + 20) {
+      tx = hPuck.x;
+      ty = Math.min(H / 2 - hAi.r, Math.max(hAi.r + 8, hPuck.y - 12));
+    }
+    const adx = tx - hAi.x, ady = ty - hAi.y, adist = Math.hypot(adx, ady);
+    if (adist > 1) {
+      hAi.vx = (adx / adist) * Math.min(diff.spd, adist);
+      hAi.vy = (ady / adist) * Math.min(diff.spd, adist);
+      hAi.x += hAi.vx; hAi.y += hAi.vy;
+    }
+
+    // حركة القرص والاحتكاك السلس
+    hPuck.x += hPuck.vx; hPuck.y += hPuck.vy;
+    hPuck.vx *= 0.994; hPuck.vy *= 0.994;
+
+    if (hPuck.x - hPuck.r < 0) { hPuck.x = hPuck.r; hPuck.vx *= -0.95; playSound('pick'); }
+    if (hPuck.x + hPuck.r > W) { hPuck.x = W - hPuck.r; hPuck.vx *= -0.95; playSound('pick'); }
+
+    // أهداف
+    if (hPuck.y - hPuck.r < 0) {
+      if (hPuck.x > goalX && hPuck.x < goalX + goalW) {
+        hPlSc++; document.getElementById('h-pl-sc').innerText = hPlSc;
+        playSound('win'); spawnGiftBubbles();
+        if (hPlSc >= 7) { endHockey(true); } else { resetHockeyRound(-1); }
+      } else { hPuck.y = hPuck.r; hPuck.vy *= -0.95; playSound('pick'); }
+    }
+    if (hPuck.y + hPuck.r > H) {
+      if (hPuck.x > goalX && hPuck.x < goalX + goalW) {
+        hAiSc++; document.getElementById('h-ai-sc').innerText = hAiSc;
+        playSound('blast');
+        if (hAiSc >= 7) { endHockey(false); } else { resetHockeyRound(1); }
+      } else { hPuck.y = H - hPuck.r; hPuck.vy *= -0.95; playSound('pick'); }
+    }
+
+    hitPuck(hPl, 1.15);
+    hitPuck(hAi, diff.power);
+    hPl.vx *= 0.4; hPl.vy *= 0.4;
+
+    // رسم القرص والمضربين المطابقين للصورة
+    hCtx.fillStyle = '#888888';
+    hCtx.beginPath(); hCtx.arc(hPuck.x, hPuck.y, hPuck.r, 0, Math.PI * 2); hCtx.fill();
+
+    hCtx.fillStyle = '#ff2a2a';
+    hCtx.beginPath(); hCtx.arc(hAi.x, hAi.y, hAi.r, 0, Math.PI * 2); hCtx.fill();
+
+    hCtx.fillStyle = '#0066ff';
+    hCtx.beginPath(); hCtx.arc(hPl.x, hPl.y, hPl.r, 0, Math.PI * 2); hCtx.fill();
+  }
+  requestAnimationFrame(hockeyLoop);
+}
+
+function endHockey(won) {
+  hOver = true;
+  document.getElementById('h-win-txt').innerText = won ? '🏆 مبروك الفوز يا بطل!' : '💥 فاز الخصم!';
+  document.getElementById('h-final-sc').innerText = `${hPlSc} - ${hAiSc}`;
+  speakCheer(won ? 'مبروك الفوز يا بطل!' : 'حاول مرة ثانية!');
+  document.getElementById('h-over').style.display = 'flex';
+}
+</script>
+
+<div id="hockey-screen" class="screen" style="padding:0; background:#e6dec8;">
+  <div style="width:100%; max-width:400px; display:flex; justify-content:space-between; align-items:center; padding:45px 14px 8px;">
+    <button onclick="closeHockey()" style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; border-radius:50%; width:40px; height:40px; font-size:18px; font-weight:bold; cursor:pointer;">🏠</button>
+    <div style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; padding:6px 24px; border-radius:20px; font-size:18px; font-weight:bold;">الهوكي الهوائي 🏒</div>
+    <button onclick="resetHockey()" style="background:#5c8a8a; color:#fff; border:2px solid #2d4a4a; border-radius:50%; width:40px; height:40px; font-size:18px; cursor:pointer;">🔄</button>
+  </div>
+  <div style="width:90%; max-width:360px; display:flex; align-items:center; background:#fff; border:2px solid #2d4a4a; border-radius:20px; overflow:hidden; margin-bottom:8px; height:38px;">
+    <div id="h-ai-sc" style="flex:1; text-align:center; font-weight:bold; font-size:20px; color:#ff1744;">0</div>
+    <button id="h-diff-btn" onclick="cycleHockeyDiff()" style="flex:1.4; height:100%; background:#dcdcdc; border:none; border-left:1px solid #aaa; border-right:1px solid #aaa; font-weight:bold; font-size:16px; color:#111; cursor:pointer;">سهل</button>
+    <div id="h-pl-sc" style="flex:1; text-align:center; font-weight:bold; font-size:20px; color:#0066ff;">0</div>
+  </div>
+  <canvas id="hockeyCanvas" style="width:92vw; max-width:370px; height:74vh; background:#ffffff; border-radius:6px; box-shadow:0 4px 15px rgba(0,0,0,0.25); display:block;"></canvas>
+  <div id="h-over" class="overlay">
+    <h2 id="h-win-txt" style="color:#ffea00; font-size:30px;">🏆 مبروك الفوز!</h2>
+    <div id="h-final-sc" style="font-size:22px; color:#00e5ff; font-weight:bold;">7 - 0</div>
+    <button class="act" style="width:220px; flex:none;" onclick="resetHockey()">مباراة جديدة 🏒</button>
+    <button class="act sec" style="width:220px; flex:none;" onclick="closeHockey()">الرئيسية</button>
+  </div>
+</div>
+<script>
+const hCanvas = document.getElementById('hockeyCanvas'), hCtx = hCanvas.getContext('2d');
+const H_DIFFS = [
+  { name: 'سهل', spd: 3.5, power: 0.95 },
+  { name: 'صعب', spd: 6.0, power: 1.15 },
+  { name: 'قوي', spd: 8.8, power: 1.3 },
+  { name: 'محترف', spd: 12.5, power: 1.45 }
+];
+let hDiffIdx = 0, hActive = false, hOver = false, hPlSc = 0, hAiSc = 0;
+let hPl = { x: 180, y: 450, vx: 0, vy: 0, r: 28 }, hAi = { x: 180, y: 90, vx: 0, vy: 0, r: 28 }, hPuck = { x: 180, y: 270, vx: 0, vy: 0, r: 19 };
+function cycleHockeyDiff() { hDiffIdx = (hDiffIdx + 1) % H_DIFFS.length; document.getElementById('h-diff-btn').innerText = H_DIFFS[hDiffIdx].name; resetHockey(); }
+function openHockey() { showScreen('hockey-screen'); const rect = hCanvas.getBoundingClientRect(); hCanvas.width = rect.width || 350; hCanvas.height = rect.height || 540; resetHockey(); if (!hActive) { hActive = true; hockeyLoop(); } }
+function closeHockey() { hOver = true; showScreen('menu-screen'); }
+function resetHockey() { hPlSc = 0; hAiSc = 0; hOver = false; document.getElementById('h-pl-sc').innerText = '0'; document.getElementById('h-ai-sc').innerText = '0'; document.getElementById('h-over').style.display = 'none'; resetHockeyRound(1); }
+function resetHockeyRound(dir) { const W = hCanvas.width, H = hCanvas.height; hPl.x = W / 2; hPl.y = H - 85; hPl.vx = 0; hPl.vy = 0; hAi.x = W / 2; hAi.y = 85; hAi.vx = 0; hAi.vy = 0; hPuck.x = W / 2; hPuck.y = H / 2 + (dir * 35); hPuck.vx = 0; hPuck.vy = 0; }
+function moveHockeyPlayer(cx, cy) { if (hOver) return; const rect = hCanvas.getBoundingClientRect(); const x = cx - rect.left, y = cy - rect.top, W = hCanvas.width, H = hCanvas.height; const nx = Math.max(hPl.r + 4, Math.min(W - hPl.r - 4, x)), ny = Math.max(H / 2 + hPl.r, Math.min(H - hPl.r - 4, y)); hPl.vx = (nx - hPl.x) * 1.1; hPl.vy = (ny - hPl.y) * 1.1; hPl.x = nx; hPl.y = ny; }
+hCanvas.addEventListener('touchmove', e => { e.preventDefault(); moveHockeyPlayer(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+hCanvas.addEventListener('touchstart', e => { e.preventDefault(); moveHockeyPlayer(e.touches[0].clientX, e.touches[0].clientY); }, {passive: false});
+hCanvas.addEventListener('mousemove', e => moveHockeyPlayer(e.clientX, e.clientY));
+function hitPuck(m, pwr) { const dx = hPuck.x - m.x, dy = hPuck.y - m.y, dist = Math.hypot(dx, dy); if (dist < m.r + hPuck.r && dist > 0) { const nx = dx / dist, ny = dy / dist; hPuck.x = m.x + nx * (m.r + hPuck.r + 1); hPuck.y = m.y + ny * (m.r + hPuck.r + 1); const force = 12 * pwr; hPuck.vx = nx * force + m.vx * 0.85; hPuck.vy = ny * force + m.vy * 0.85; const spd = Math.hypot(hPuck.vx, hPuck.vy); if (spd > 24) { hPuck.vx = (hPuck.vx / spd) * 24; hPuck.vy = (hPuck.vy / spd) * 24; } } }
+function hockeyLoop() { const W = hCanvas.width, H = hCanvas.height; hCtx.clearRect(0, 0, W, H); if (!hOver && document.getElementById('hockey-screen').classList.contains('active')) { const goalW = W * 0.42, goalX = (W - goalW) / 2; hCtx.strokeStyle = '#222'; hCtx.lineWidth = 3; hCtx.setLineDash([12, 8]); hCtx.beginPath(); hCtx.moveTo(0, H / 2); hCtx.lineTo(W, H / 2); hCtx.stroke(); hCtx.setLineDash([]); hCtx.beginPath(); hCtx.arc(W / 2, H / 2, 46, 0, Math.PI * 2); hCtx.stroke(); hCtx.fillStyle = '#222'; hCtx.beginPath(); hCtx.arc(W / 2, H / 2, 9, 0, Math.PI * 2); hCtx.fill(); hCtx.strokeStyle = '#0066ff'; hCtx.lineWidth = 4; hCtx.beginPath(); hCtx.arc(W / 2, 0, goalW / 2, 0, Math.PI); hCtx.stroke(); hCtx.fillStyle = '#ff1744'; hCtx.fillRect(goalX, 0, goalW, 6); hCtx.strokeStyle = '#ff1744'; hCtx.lineWidth = 4; hCtx.beginPath(); hCtx.arc(W / 2, H, goalW / 2, Math.PI, Math.PI * 2); hCtx.stroke(); hCtx.fillStyle = '#0066ff'; hCtx.fillRect(goalX, H - 6, goalW, 6); const diff = H_DIFFS[hDiffIdx]; let tx = W / 2, ty = 75; if (hPuck.y < H / 2 + 20) { tx = hPuck.x; ty = Math.min(H / 2 - hAi.r, Math.max(hAi.r + 8, hPuck.y - 12)); } const adx = tx - hAi.x, ady = ty - hAi.y, adist = Math.hypot(adx, ady); if (adist > 1) { hAi.vx = (adx / adist) * Math.min(diff.spd, adist); hAi.vy = (ady / adist) * Math.min(diff.spd, adist); hAi.x += hAi.vx; hAi.y += hAi.vy; } hPuck.x += hPuck.vx; hPuck.y += hPuck.vy; hPuck.vx *= 0.994; hPuck.vy *= 0.994; if (hPuck.x - hPuck.r < 0) { hPuck.x = hPuck.r; hPuck.vx *= -0.95; } if (hPuck.x + hPuck.r > W) { hPuck.x = W - hPuck.r; hPuck.vx *= -0.95; } if (hPuck.y - hPuck.r < 0) { if (hPuck.x > goalX && hPuck.x < goalX + goalW) { hPlSc++; document.getElementById('h-pl-sc').innerText = hPlSc; if (hPlSc >= 7) { hOver = true; document.getElementById('h-win-txt').innerText = '🏆 مبروك الفوز يا بطل!'; document.getElementById('h-final-sc').innerText = hPlSc + ' - ' + hAiSc; document.getElementById('h-over').style.display = 'flex'; } else { resetHockeyRound(-1); } } else { hPuck.y = hPuck.r; hPuck.vy *= -0.95; } } if (hPuck.y + hPuck.r > H) { if (hPuck.x > goalX && hPuck.x < goalX + goalW) { hAiSc++; document.getElementById('h-ai-sc').innerText = hAiSc; if (hAiSc >= 7) { hOver = true; document.getElementById('h-win-txt').innerText = '💥 فاز الخصم!'; document.getElementById('h-final-sc').innerText = hPlSc + ' - ' + hAiSc; document.getElementById('h-over').style.display = 'flex'; } else { resetHockeyRound(1); } } else { hPuck.y = H - hPuck.r; hPuck.vy *= -0.95; } } hitPuck(hPl, 1.15); hitPuck(hAi, diff.power); hPl.vx *= 0.4; hPl.vy *= 0.4; hCtx.fillStyle = '#888888'; hCtx.beginPath(); hCtx.arc(hPuck.x, hPuck.y, hPuck.r, 0, Math.PI * 2); hCtx.fill(); hCtx.fillStyle = '#ff2a2a'; hCtx.beginPath(); hCtx.arc(hAi.x, hAi.y, hAi.r, 0, Math.PI * 2); hCtx.fill(); hCtx.fillStyle = '#0066ff'; hCtx.beginPath(); hCtx.arc(hPl.x, hPl.y, hPl.r, 0, Math.PI * 2); hCtx.fill(); } requestAnimationFrame(hockeyLoop); }
+</script>
+
+<div id="xo-screen" class="screen" style="padding:0; background:linear-gradient(155deg, #dcd9a8 0%, #c4cfa6 55%, #7ba6b2 100%); color:#0f3838;">
+  <div style="width:100%; max-width:400px; display:flex; justify-content:space-between; align-items:center; padding:45px 16px 10px;">
+    <button onclick="closeXO()" style="background:#7ca39c; color:#0f3838; border:2px solid #1e4d4d; border-radius:50%; width:42px; height:42px; font-size:20px; font-weight:bold; cursor:pointer;">🏠</button>
+    <div style="background:#7ca39c; color:#0f3838; border:2px solid #1e4d4d; padding:7px 34px; border-radius:22px; font-size:20px; font-weight:bold;">إكس - أو</div>
+    <button id="xo-diff-btn" onclick="cycleXODiff()" style="background:#7ca39c; color:#0f3838; border:2px solid #1e4d4d; padding:7px 14px; border-radius:20px; font-size:15px; font-weight:bold; cursor:pointer;">سهل</button>
+  </div>
+  <div style="width:88%; max-width:350px; display:flex; align-items:stretch; background:#eef2eb; border:2px solid #1e4d4d; border-radius:22px; overflow:hidden; margin:8px 0 28px; height:54px;">
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-left:1px solid #9ab5b0;">
+      <span style="font-size:13px; font-weight:bold;">فوز</span>
+      <span id="xo-w" style="font-size:18px; font-weight:bold;">0</span>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#dce3dc; border-left:1px solid #9ab5b0;">
+      <span style="font-size:13px; font-weight:bold;">تعادل</span>
+      <span id="xo-d" style="font-size:18px; font-weight:bold;">0</span>
+    </div>
+    <div style="flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; border-left:1px solid #9ab5b0;">
+      <span style="font-size:13px; font-weight:bold;">خسارة</span>
+      <span id="xo-l" style="font-size:18px; font-weight:bold;">0</span>
+    </div>
+    <button onclick="resetXORound()" style="flex:0.85; background:#8eb0a8; border:none; font-size:24px; color:#0f3838; cursor:pointer;">🔄</button>
+  </div>
+  <div id="xo-grid" style="display:grid; grid-template-columns:repeat(3, 1fr); grid-template-rows:repeat(3, 1fr); gap:10px; width:86vw; max-width:340px; height:86vw; max-height:340px;"></div>
+  <div id="xo-msg" style="margin-top:22px; font-size:22px; font-weight:bold; color:#0f3838; height:32px;"></div>
+</div>
+
+<script>
+const XO_LEVELS = ['سهل', 'صعب', 'قوي', 'محترف'];
+let xoDiff = 0, xoBoard = Array(9).fill(''), xoLocked = false, xoW = 0, xoD = 0, xoL = 0;
+
+function openXO() {
+  showScreen('xo-screen');
+  xoW = 0; xoD = 0; xoL = 0;
+  updateXOScore();
+  resetXORound();
+}
+function closeXO() { showScreen('menu-screen'); }
+function cycleXODiff() {
+  xoDiff = (xoDiff + 1) % XO_LEVELS.length;
+  document.getElementById('xo-diff-btn').innerText = XO_LEVELS[xoDiff];
+  resetXORound();
+}
+function updateXOScore() {
+  document.getElementById('xo-w').innerText = xoW;
+  document.getElementById('xo-d').innerText = xoD;
+  document.getElementById('xo-l').innerText = xoL;
+}
+function resetXORound() {
+  xoBoard = Array(9).fill('');
+  xoLocked = false;
+  document.getElementById('xo-msg').innerText = '';
+  renderXO();
+}
+function renderXO() {
+  const g = document.getElementById('xo-grid');
+  g.innerHTML = '';
+  xoBoard.forEach((v, i) => {
+    const c = document.createElement('div');
+    c.style.cssText = 'background:rgba(245,248,242,0.75); border:2.5px solid #1e4d4d; border-radius:16px; display:flex; align-items:center; justify-content:center; font-size:58px; font-weight:900; color:#0f3838; cursor:pointer; user-select:none;';
+    c.innerText = v;
+    c.onclick = () => playXO(i);
+    g.appendChild(c);
+  });
+}
+function checkXOWin(b) {
+  const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  for (const [a, x, y] of lines) if (b[a] && b[a] === b[x] && b[a] === b[y]) return b[a];
+  return b.includes('') ? null : 'D';
+}
+let _xoAudio = null;
+function playTapSound() {
+  try {
+    if (!_xoAudio) _xoAudio = new (window.AudioContext || window.webkitAudioContext)();
+    if (_xoAudio.state === "suspended") _xoAudio.resume();
+    const o = _xoAudio.createOscillator(), g = _xoAudio.createGain();
+    o.type = "sine";
+    o.frequency.setValueAtTime(620, _xoAudio.currentTime);
+    o.frequency.exponentialRampToValueAtTime(140, _xoAudio.currentTime + 0.045);
+    g.gain.setValueAtTime(0.35, _xoAudio.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, _xoAudio.currentTime + 0.045);
+    o.connect(g); g.connect(_xoAudio.destination);
+    o.start(); o.stop(_xoAudio.currentTime + 0.045);
+  } catch(e) {}
+}
+function playXO(i) {
+  if (xoLocked || xoBoard[i]) return;
+  playTapSound();
+  xoBoard[i] = 'X';
+  renderXO();
+  const res = checkXOWin(xoBoard);
+  if (res) return finishXO(res);
+  xoLocked = true;
+  setTimeout(() => {
+    const move = getAIMove();
+    if (move !== -1) { xoBoard[move] = 'O'; playTapSound(); }
+    renderXO();
+    const res2 = checkXOWin(xoBoard);
+    if (res2) finishXO(res2); else xoLocked = false;
+  }, 220);
+}
+function getAIMove() {
+  const empty = xoBoard.map((v, i) => v === '' ? i : -1).filter(i => i !== -1);
+  if (!empty.length) return -1;
+  // سهل: عشوائي
+  if (xoDiff === 0) return empty[Math.floor(Math.random() * empty.length)];
+  // صعب: يفوز أو يصد 60%
+  if (xoDiff === 1 && Math.random() < 0.4) return empty[Math.floor(Math.random() * empty.length)];
+  // قوي: يفوز أو يصد 85%
+  if (xoDiff === 2 && Math.random() < 0.15) return empty[Math.floor(Math.random() * empty.length)];
+  // محترف: ذكاء اصطناعي لا يُقهر (Minimax)
+  let bestScore = -999, bestMove = empty[0];
+  for (const idx of empty) {
+    xoBoard[idx] = 'O';
+    const sc = minimaxXO(xoBoard, 0, false);
+    xoBoard[idx] = '';
+    if (sc > bestScore) { bestScore = sc; bestMove = idx; }
+  }
+  return bestMove;
+}
+function minimaxXO(b, depth, isMax) {
+  const r = checkXOWin(b);
+  if (r === 'O') return 10 - depth;
+  if (r === 'X') return depth - 10;
+  if (r === 'D') return 0;
+  if (isMax) {
+    let best = -999;
+    for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = 'O'; best = Math.max(best, minimaxXO(b, depth + 1, false)); b[i] = ''; }
+    return best;
+  } else {
+    let best = 999;
+    for (let i = 0; i < 9; i++) if (!b[i]) { b[i] = 'X'; best = Math.min(best, minimaxXO(b, depth + 1, true)); b[i] = ''; }
+    return best;
+  }
+}
+function finishXO(r) {
+  xoLocked = true;
+  if (r === 'X') { xoW++; document.getElementById('xo-msg').innerText = '🏆 فزت بالجولة!'; }
+  else if (r === 'O') { xoL++; document.getElementById('xo-msg').innerText = '💥 فاز الخصم!'; }
+  else { xoD++; document.getElementById('xo-msg').innerText = '🤝 تعادل!'; }
+  updateXOScore();
+  setTimeout(resetXORound, 1100);
+}
+</script>
+<script>
+let _lzCtx = null, _lzTimer = null;
+function fireLaserMachineGun() {
+  try {
+    if (!_lzCtx) _lzCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (_lzCtx.state === "suspended") _lzCtx.resume();
+    const now = _lzCtx.currentTime;
+    const osc = _lzCtx.createOscillator(), osc2 = _lzCtx.createOscillator(), gain = _lzCtx.createGain();
+    osc.type = "sawtooth"; osc2.type = "square";
+    osc.frequency.setValueAtTime(1450, now);
+    osc.frequency.exponentialRampToValueAtTime(110, now + 0.085);
+    osc2.frequency.setValueAtTime(920, now);
+    osc2.frequency.exponentialRampToValueAtTime(75, now + 0.085);
+    gain.gain.setValueAtTime(0.32, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+    osc.connect(gain); osc2.connect(gain); gain.connect(_lzCtx.destination);
+    osc.start(now); osc2.start(now); osc.stop(now + 0.085); osc2.stop(now + 0.085);
+  } catch(e) {}
+}
+document.addEventListener("DOMContentLoaded", () => {
+  const c = document.querySelector("#laser-screen canvas") || document.querySelectorAll("canvas")[0];
+  if (!c) return;
+  const start = () => { if (!_lzTimer) { fireLaserMachineGun(); _lzTimer = setInterval(fireLaserMachineGun, 95); } };
+  const stop = () => { clearInterval(_lzTimer); _lzTimer = null; };
+  c.addEventListener("touchstart", start, {passive: true});
+  c.addEventListener("mousedown", start);
+  window.addEventListener("touchend", stop);
+  window.addEventListener("mouseup", stop);
+});
+</script>
+
+<script id="block-blast-sfx">
+(function() {
+  let ctx = null;
+  function getCtx() {
+    if (!ctx) ctx = new (window.AudioContext || window.webkitAudioContext)();
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  // تفعيل الصوت مع أول لمسة على الشاشة
+  ['touchstart', 'pointerdown', 'click'].forEach(evt => {
+    window.addEventListener(evt, () => { try { getCtx(); } catch(e){} }, { passive: true });
+  });
+
+  // صوت تحطيم وانفجار مطابق لـ Block Blast
+  window.playBlockBlastClear = function(combo = 1) {
+    try {
+      const c = getCtx();
+      const now = c.currentTime;
+
+      // 1. ضربة باس عميقة وقوية (Punchy Sub-Bass)
+      const bass = c.createOscillator();
+      const bassGain = c.createGain();
+      bass.type = 'sine';
+      bass.frequency.setValueAtTime(160, now);
+      bass.frequency.exponentialRampToValueAtTime(35, now + 0.32);
+      bassGain.gain.setValueAtTime(1.0, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+      bass.connect(bassGain);
+      bassGain.connect(c.destination);
+      bass.start(now);
+      bass.stop(now + 0.32);
+
+      // 2. صوت تفتت وفرقعة الكتل (Crisp Block Shatter)
+      const len = Math.floor(c.sampleRate * 0.28);
+      const buf = c.createBuffer(1, len, c.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) {
+        data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (c.sampleRate * 0.07));
+      }
+      const noise = c.createBufferSource();
+      noise.buffer = buf;
+
+      const filter = c.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.setValueAtTime(1800, now);
+      filter.Q.setValueAtTime(1.2, now);
+
+      const nGain = c.createGain();
+      nGain.gain.setValueAtTime(0.95, now);
+      nGain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+
+      noise.connect(filter);
+      filter.connect(nGain);
+      nGain.connect(c.destination);
+      noise.start(now);
+
+      // 3. رنين انتصار كريستالي تصاعدي (Block Blast Chime)
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const osc = c.createOscillator();
+        const g = c.createGain();
+        const t = now + idx * 0.045;
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq * (1 + (combo - 1) * 0.08), t);
+        g.gain.setValueAtTime(0.45, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+        osc.connect(g);
+        g.connect(c.destination);
+        osc.start(t);
+        osc.stop(t + 0.25);
+      });
+
+      // اهتزاز خفيف للهاتف عند التفجير
+      if (navigator.vibrate) navigator.vibrate(45);
+    } catch (e) {}
+  };
+
+  // ربط الصوت مباشرة مع أي زيادة في النقاط داخل اللعبة
+  let prevScore = 0;
+  function hookScore() {
+    const el = document.getElementById('score-val');
+    if (!el) return;
+    const obs = new MutationObserver(() => {
+      const val = parseInt(el.textContent.replace(/\D/g, '')) || 0;
+      const diff = val - prevScore;
+      if (diff >= 20) {
+        window.playBlockBlastClear(diff >= 100 ? 2 : 1);
+      }
+      prevScore = val;
+    });
+    obs.observe(el, { childList: true, characterData: true, subtree: true });
+  }
+  if (document.readyState === 'loading') {
+    window.addEventListener('DOMContentLoaded', hookScore);
+  } else {
+    hookScore();
+  }
+})();
+</script>
+
+<div id="pro-blast-overlay" style="display:none;position:fixed;top:0;left:0;width:100vw;height:100vh;z-index:99999;background:#111b36;">
+  <iframe id="pro-blast-frame" style="width:100%;height:100%;border:none;display:block;"></iframe>
+</div>
+<script>
+(function(){
+  const bytes = Uint8Array.from(atob("PCFET0NUWVBFIGh0bWw+CjxodG1sIGxhbmc9ImFyIiBkaXI9InJ0bCI+CjxoZWFkPgo8bWV0YSBjaGFyc2V0PSJVVEYtOCI+CjxtZXRhIG5hbWU9InZpZXdwb3J0IiBjb250ZW50PSJ3aWR0aD1kZXZpY2Utd2lkdGgsaW5pdGlhbC1zY2FsZT0xLG1heGltdW0tc2NhbGU9MSx1c2VyLXNjYWxhYmxlPW5vIj4KPHN0eWxlPgoqe2JveC1zaXppbmc6Ym9yZGVyLWJveDt1c2VyLXNlbGVjdDpub25lOy13ZWJraXQtdXNlci1zZWxlY3Q6bm9uZTt0b3VjaC1hY3Rpb246bm9uZX0KYm9keXttYXJnaW46MDtiYWNrZ3JvdW5kOnJhZGlhbC1ncmFkaWVudChjaXJjbGUgYXQgNTAlIDIwJSwjMmI0NDgwLCMxYjJiNTIgNjAlLCMxMTFiMzYpO2ZvbnQtZmFtaWx5OnN5c3RlbS11aSxzYW5zLXNlcmlmO2NvbG9yOiNmZmY7ZGlzcGxheTpmbGV4O2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47aGVpZ2h0OjEwMHZoO292ZXJmbG93OmhpZGRlbn0KLnRvcHt3aWR0aDoxMDAlO21heC13aWR0aDo0MzBweDtkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO3BhZGRpbmc6MTBweCAxMnB4IDJweDtnYXA6NnB4fQouYmVzdHtmb250LXNpemU6MThweDtmb250LXdlaWdodDo4MDA7Y29sb3I6I2ZmZDQzYn0KLmJ0bntiYWNrZ3JvdW5kOnJnYmEoMjU1LDI1NSwyNTUsLjE1KTtib3JkZXI6MXB4IHNvbGlkIHJnYmEoMjU1LDI1NSwyNTUsLjI4KTtjb2xvcjojZmZmO3BhZGRpbmc6NnB4IDEwcHg7Ym9yZGVyLXJhZGl1czoxOHB4O2ZvbnQtc2l6ZToxM3B4O2ZvbnQtd2VpZ2h0OjgwMH0KLmV4aXRCdG57YmFja2dyb3VuZDpyZ2JhKDIzOSw2OCw2OCwuODUpO2JvcmRlcjoxcHggc29saWQgI2ZjYTVhNTtjb2xvcjojZmZmO3BhZGRpbmc6NnB4IDEycHg7Ym9yZGVyLXJhZGl1czoxOHB4O2ZvbnQtc2l6ZToxM3B4O2ZvbnQtd2VpZ2h0OjgwMH0KLnNjb3Jle2ZvbnQtc2l6ZTo0NnB4O2ZvbnQtd2VpZ2h0OjkwMDtsaW5lLWhlaWdodDoxO2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KCNmZmYsIzdkZDNmYyk7LXdlYmtpdC1iYWNrZ3JvdW5kLWNsaXA6dGV4dDstd2Via2l0LXRleHQtZmlsbC1jb2xvcjp0cmFuc3BhcmVudDttYXJnaW46MnB4IDB9CiNsdmxHb2FsQmFye2ZvbnQtc2l6ZToxNHB4O2ZvbnQtd2VpZ2h0OjgwMDtjb2xvcjojN2RkM2ZjO21hcmdpbi1ib3R0b206NHB4fQojd3JhcHtwYWRkaW5nOjhweDtiYWNrZ3JvdW5kOiMwOTBlMjE7Ym9yZGVyLXJhZGl1czoxNHB4O2JvcmRlcjoycHggc29saWQgIzM4YmRmODtib3gtc2hhZG93OjAgOHB4IDI0cHggcmdiYSgwLDAsMCwuNTUpfQpjYW52YXN7ZGlzcGxheTpibG9jaztib3JkZXItcmFkaXVzOjhweH0KI2RvY2t7d2lkdGg6MTAwJTttYXgtd2lkdGg6NDMwcHg7aGVpZ2h0OjEzNXB4O2Rpc3BsYXk6ZmxleDtqdXN0aWZ5LWNvbnRlbnQ6c3BhY2UtYXJvdW5kO2FsaWduLWl0ZW1zOmNlbnRlcjtwYWRkaW5nLWJvdHRvbToxMHB4fQouc2xvdHt3aWR0aDoxMTBweDtoZWlnaHQ6MTEwcHg7ZGlzcGxheTpmbGV4O2p1c3RpZnktY29udGVudDpjZW50ZXI7YWxpZ24taXRlbXM6Y2VudGVyfQpAa2V5ZnJhbWVzIHNoYWtlezAlLDEwMCV7dHJhbnNmb3JtOnRyYW5zbGF0ZSgwLDApfTI1JXt0cmFuc2Zvcm06dHJhbnNsYXRlKC01cHgsNHB4KX01MCV7dHJhbnNmb3JtOnRyYW5zbGF0ZSg1cHgsLTRweCl9NzUle3RyYW5zZm9ybTp0cmFuc2xhdGUoLTRweCwtM3B4KX19Ci5zaGFrZXthbmltYXRpb246c2hha2UgLjIycyBlYXNlLW91dH0KLm1vZGFse2Rpc3BsYXk6bm9uZTtwb3NpdGlvbjpmaXhlZDtpbnNldDowO2JhY2tncm91bmQ6cmdiYSgxMCwxNiwzNCwwLjkpO3otaW5kZXg6NTAwO2ZsZXgtZGlyZWN0aW9uOmNvbHVtbjthbGlnbi1pdGVtczpjZW50ZXI7anVzdGlmeS1jb250ZW50OmNlbnRlcjt0ZXh0LWFsaWduOmNlbnRlcjtwYWRkaW5nOjIwcHh9Ci5ib3h7YmFja2dyb3VuZDpsaW5lYXItZ3JhZGllbnQoMTgwZGVnLCMyNjNjNzMsIzE3MjU0YSk7Ym9yZGVyOjJweCBzb2xpZCAjNGE2ZmM3O2JvcmRlci1yYWRpdXM6MjRweDtwYWRkaW5nOjI0cHggMjBweDt3aWR0aDo5MCU7bWF4LXdpZHRoOjM0MHB4O2JveC1zaGFkb3c6MCAxNXB4IDM1cHggcmdiYSgwLDAsMCwwLjYpfQoucmVCdG57d2lkdGg6MTAwJTtwYWRkaW5nOjEzcHg7Ym9yZGVyOm5vbmU7Ym9yZGVyLXJhZGl1czoxNnB4O2JhY2tncm91bmQ6bGluZWFyLWdyYWRpZW50KDE4MGRlZywjNGFkZTgwLCMxNmEzNGEpO2NvbG9yOiNmZmY7Zm9udC1zaXplOjE5cHg7Zm9udC13ZWlnaHQ6OTAwO2JveC1zaGFkb3c6MCA1cHggMCAjMTQ1MzJkfQo8L3N0eWxlPgo8L2hlYWQ+Cjxib2R5Pgo8ZGl2IGNsYXNzPSJ0b3AiPgogIDxidXR0b24gY2xhc3M9ImV4aXRCdG4iIG9uY2xpY2s9IndpbmRvdy5wYXJlbnQuZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3Byby1ibGFzdC1vdmVybGF5Jykuc3R5bGUuZGlzcGxheT0nbm9uZSciPvCfmqog2K7YsdmI2Kw8L2J1dHRvbj4KICA8YnV0dG9uIGNsYXNzPSJidG4iIGlkPSJsdmxCdG4iPvCfl7rvuI8g2YXYsdit2YTYqSA8c3BhbiBpZD0iY3VyTHZsIj4xPC9zcGFuPjwvYnV0dG9uPgogIDxidXR0b24gY2xhc3M9ImJ0biIgaWQ9InVuZG9CdG4iIHN0eWxlPSJvcGFjaXR5OjAuNDUiPuKGqe+4jyDYqtix2KfYrNi5PC9idXR0b24+CiAgPGRpdiBjbGFzcz0iYmVzdCI+8J+RkTxzcGFuIGlkPSJiZXN0Ij4wPC9zcGFuPjwvZGl2Pgo8L2Rpdj4KPGRpdiBjbGFzcz0ic2NvcmUiIGlkPSJzY29yZSI+MDwvZGl2Pgo8ZGl2IGlkPSJsdmxHb2FsQmFyIj7Yp9mE2YfYr9mBOiA8c3BhbiBpZD0iZ29hbFR4dCI+MzAwPC9zcGFuPiDZhtmC2LfYqTwvZGl2Pgo8ZGl2IGlkPSJ3cmFwIj48Y2FudmFzIGlkPSJiQ3YiPjwvY2FudmFzPjwvZGl2Pgo8ZGl2IGlkPSJkb2NrIj48ZGl2IGNsYXNzPSJzbG90Ij48Y2FudmFzIGlkPSJjMCI+PC9jYW52YXM+PC9kaXY+PGRpdiBjbGFzcz0ic2xvdCI+PGNhbnZhcyBpZD0iYzEiPjwvY2FudmFzPjwvZGl2PjxkaXYgY2xhc3M9InNsb3QiPjxjYW52YXMgaWQ9ImMyIj48L2NhbnZhcz48L2Rpdj48L2Rpdj4KPGNhbnZhcyBpZD0iZEN2IiBzdHlsZT0icG9zaXRpb246Zml4ZWQ7dG9wOjA7bGVmdDowO3BvaW50ZXItZXZlbnRzOm5vbmU7ei1pbmRleDo5OSI+PC9jYW52YXM+Cgo8ZGl2IGlkPSJsdmxNb2RhbCIgY2xhc3M9Im1vZGFsIj4KICA8ZGl2IGNsYXNzPSJib3giPgogICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjIycHg7Zm9udC13ZWlnaHQ6OTAwO2NvbG9yOiNmZmQ0M2I7bWFyZ2luLWJvdHRvbToxMnB4OyI+8J+Xuu+4jyDYp9mE2YXYsdin2K3ZhCAoMSAtIDEwMCwwMDApPC9kaXY+CiAgICA8ZGl2IHN0eWxlPSJkaXNwbGF5OmZsZXg7anVzdGlmeS1jb250ZW50OnNwYWNlLWJldHdlZW47YWxpZ24taXRlbXM6Y2VudGVyO21hcmdpbi1ib3R0b206MTBweDsiPgogICAgICA8YnV0dG9uIGlkPSJwcmV2UGdCdG4iIHN0eWxlPSJwYWRkaW5nOjZweCAxMnB4O2JvcmRlcjpub25lO2JvcmRlci1yYWRpdXM6MTBweDtiYWNrZ3JvdW5kOiMzYjgyZjY7Y29sb3I6I2ZmZjtmb250LXdlaWdodDo4MDA7Ij7il4DvuI8g2KfZhNiz2KfYqNmCPC9idXR0b24+CiAgICAgIDxzcGFuIGlkPSJwZ0luZm8iIHN0eWxlPSJmb250LXNpemU6MTNweDtjb2xvcjojY2JkNWUxO2ZvbnQtd2VpZ2h0OjcwMDsiPjEgLyA1MDAwPC9zcGFuPgogICAgICA8YnV0dG9uIGlkPSJuZXh0UGdCdG4iIHN0eWxlPSJwYWRkaW5nOjZweCAxMnB4O2JvcmRlcjpub25lO2JvcmRlci1yYWRpdXM6MTBweDtiYWNrZ3JvdW5kOiMzYjgyZjY7Y29sb3I6I2ZmZjtmb250LXdlaWdodDo4MDA7Ij7Yp9mE2KrYp9mE2Yog4pa277iPPC9idXR0b24+CiAgICA8L2Rpdj4KICAgIDxkaXYgaWQ9Imx2bEdyaWQiIHN0eWxlPSJkaXNwbGF5OmdyaWQ7Z3JpZC10ZW1wbGF0ZS1jb2x1bW5zOnJlcGVhdCg0LDFmcik7Z2FwOjhweDttYXJnaW4tYm90dG9tOjE2cHg7Ij48L2Rpdj4KICAgIDxidXR0b24gb25jbGljaz0iZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2x2bE1vZGFsJykuc3R5bGUuZGlzcGxheT0nbm9uZSciIHN0eWxlPSJ3aWR0aDoxMDAlO3BhZGRpbmc6MTFweDtib3JkZXI6bm9uZTtib3JkZXItcmFkaXVzOjE0cHg7YmFja2dyb3VuZDojZWY0NDQ0O2NvbG9yOiNmZmY7Zm9udC1zaXplOjE2cHg7Zm9udC13ZWlnaHQ6ODAwOyI+2KXYutmE2KfZgjwvYnV0dG9uPgogIDwvZGl2Pgo8L2Rpdj4KCjxkaXYgaWQ9Indpbk1vZGFsIiBjbGFzcz0ibW9kYWwiPgogIDxkaXYgY2xhc3M9ImJveCI+CiAgICA8ZGl2IHN0eWxlPSJmb250LXNpemU6MjhweDtmb250LXdlaWdodDo5MDA7Y29sb3I6IzRhZGU4MDttYXJnaW4tYm90dG9tOjhweDsiPvCfjokg2KPYrdiz2YbYqiE8L2Rpdj4KICAgIDxkaXYgaWQ9Indpbkx2bFR4dCIgc3R5bGU9ImZvbnQtc2l6ZToxN3B4O2NvbG9yOiNmZmQ0M2I7Zm9udC13ZWlnaHQ6ODAwO21hcmdpbi1ib3R0b206MjBweDsiPtij2YPZhdmE2Kog2KfZhNmF2LHYrdmE2KkgMTwvZGl2PgogICAgPGJ1dHRvbiBpZD0ibmV4dEx2bEJ0biIgY2xhc3M9InJlQnRuIj7inqHvuI8g2KfZhNmF2LHYrdmE2Kkg2KfZhNiq2KfZhNmK2Kk8L2J1dHRvbj4KICA8L2Rpdj4KPC9kaXY+Cgo8ZGl2IGlkPSJnb01vZGFsIiBjbGFzcz0ibW9kYWwiPgogIDxkaXYgY2xhc3M9ImJveCI+CiAgICA8ZGl2IHN0eWxlPSJmb250LXNpemU6MjZweDtmb250LXdlaWdodDo5MDA7Y29sb3I6I2ZmNmI2YjttYXJnaW4tYm90dG9tOjhweDsiPtmE2Kcg2KrZiNis2K8g2YXYs9in2K3YqSE8L2Rpdj4KICAgIDxkaXYgc3R5bGU9ImZvbnQtc2l6ZToxNHB4O2NvbG9yOiNjYmQ1ZTE7bWFyZ2luLWJvdHRvbToxMHB4OyI+2KfZhNmG2KrZitis2Kkg2KfZhNmG2YfYp9im2YrYqTwvZGl2PgogICAgPGRpdiBpZD0iZmluYWxTY29yZSIgc3R5bGU9ImZvbnQtc2l6ZTo0NHB4O2ZvbnQtd2VpZ2h0OjkwMDtjb2xvcjojZmZmO21hcmdpbi1ib3R0b206NnB4OyI+MDwvZGl2PgogICAgPGRpdiBzdHlsZT0iZm9udC1zaXplOjE1cHg7Y29sb3I6I2ZmZDQzYjtmb250LXdlaWdodDo4MDA7bWFyZ2luLWJvdHRvbToyMHB4OyI+8J+RkSDYo9mB2LbZhCDZhtiq2YrYrNipOiA8c3BhbiBpZD0iZmluYWxCZXN0Ij4wPC9zcGFuPjwvZGl2PgogICAgPGJ1dHRvbiBjbGFzcz0icmVCdG4iIGlkPSJyZXN0YXJ0QnRuIj7wn5SEINin2YTYudioINmF2KzYr9iv2KfZizwvYnV0dG9uPgogIDwvZGl2Pgo8L2Rpdj4KCjxzY3JpcHQ+CmNvbnN0IEcgPSA4LCBNQVhfTEVWRUxTID0gMTAwMDAwOwpjb25zdCBDT0xTID0gWwogIHttOicjM2I2NmQ0JywgdDonIzZlYTBmZicsIGw6JyM0ZjdlZjAnLCByOicjMjg0OGE4JywgYjonIzFjMzQ4MCd9LAogIHttOicjMjliNmY2JywgdDonIzgxZDRmYScsIGw6JyM0ZmMzZjcnLCByOicjMDI4OGQxJywgYjonIzAxNTc5Yid9LAogIHttOicjZmJjMDJkJywgdDonI2ZmZjE3NicsIGw6JyNmZGQ4MzUnLCByOicjZjU3ZjE3JywgYjonI2JjNTEwMCd9LAogIHttOicjOWM0ZGNjJywgdDonI2NlOTNkOCcsIGw6JyNiYTY4YzgnLCByOicjN2IxZmEyJywgYjonIzRhMTQ4Yyd9LAogIHttOicjNDNhMDQ3JywgdDonI2E1ZDZhNycsIGw6JyM2NmJiNmEnLCByOicjMmU3ZDMyJywgYjonIzFiNWUyMCd9LAogIHttOicjZjQ1MTFlJywgdDonI2ZmYWI5MScsIGw6JyNmZjcwNDMnLCByOicjZDg0MzE1JywgYjonI2JmMzYwYyd9Cl07CmNvbnN0IFNIQVBFUyA9IFsKICBbWzFdXSwgW1sxLDFdXSwgW1sxXSxbMV1dLCBbWzEsMSwxXV0sIFtbMV0sWzFdLFsxXV0sCiAgW1sxLDEsMSwxXV0sIFtbMV0sWzFdLFsxXSxbMV1dLCBbWzEsMV0sWzEsMV1dLAogIFtbMSwxLDFdLFsxLDEsMV0sWzEsMSwxXV0sIFtbMSwxLDFdLFswLDEsMF1dLCBbWzAsMSwwXSxbMSwxLDFdXSwKICBbWzEsMF0sWzEsMV0sWzEsMF1dLCBbWzAsMV0sWzEsMV0sWzAsMV1dLCBbWzEsMSwwXSxbMCwxLDFdXSwKICBbWzAsMSwxXSxbMSwxLDBdXSwgW1sxLDBdLFsxLDBdLFsxLDFdXSwgW1swLDFdLFswLDFdLFsxLDFdXSwKICBbWzEsMV0sWzEsMF0sWzEsMF1dLCBbWzEsMV0sWzAsMV0sWzAsMV1dLCBbWzEsMF0sWzAsMV1dLCBbWzAsMV0sWzEsMF1dCl07CmxldCBib2FyZCA9IEFycmF5LmZyb20oe2xlbmd0aDpHfSwgKCkgPT4gQXJyYXkoRykuZmlsbChudWxsKSk7CmxldCBzY29yZSA9IDAsIGJlc3QgPSArKGxvY2FsU3RvcmFnZS5nZXRJdGVtKCdibGFzdF9iZXN0JykgfHwgMCksIGNvbWJvID0gMDsKbGV0IGxldmVsID0gMSwgbWF4THZsID0gKyhsb2NhbFN0b3JhZ2UuZ2V0SXRlbSgnYmxhc3RfbWF4X2x2bCcpIHx8IDEpLCBsdmxQYWdlID0gMTsKbGV0IHNsb3RzID0gbmV3IEFycmF5KDMpLmZpbGwobnVsbCksIGRyYWcgPSBudWxsLCB1bmRvU3RhdGUgPSBudWxsLCBDRUxMID0gNDIsIGFjdHggPSBudWxsLCBzcGFjZUN2ID0gbnVsbDsKY29uc3QgYkN2ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2JDdicpLCBiQ3R4ID0gYkN2LmdldENvbnRleHQoJzJkJyk7CmNvbnN0IGRDdiA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdkQ3YnKSwgZEN0eCA9IGRDdi5nZXRDb250ZXh0KCcyZCcpOwpmdW5jdGlvbiBtYWtlU3BhY2VCZyh3LCBoKSB7CiAgc3BhY2VDdiA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2NhbnZhcycpOwogIHNwYWNlQ3Yud2lkdGggPSB3OyBzcGFjZUN2LmhlaWdodCA9IGg7CiAgY29uc3QgcyA9IHNwYWNlQ3YuZ2V0Q29udGV4dCgnMmQnKTsKICBjb25zdCBiZyA9IHMuY3JlYXRlUmFkaWFsR3JhZGllbnQodyowLjMsIGgqMC4yNSwgMTAsIHcqMC41LCBoKjAuNSwgdyowLjg1KTsKICBiZy5hZGRDb2xvclN0b3AoMCwgJyMxZTFiNGInKTsgYmcuYWRkQ29sb3JTdG9wKDAuNSwgJyMwZjE3MmEnKTsgYmcuYWRkQ29sb3JTdG9wKDEsICcjMDQwNzE0Jyk7CiAgcy5maWxsU3R5bGUgPSBiZzsgcy5maWxsUmVjdCgwLCAwLCB3LCBoKTsKICBjb25zdCBuZWIxID0gcy5jcmVhdGVSYWRpYWxHcmFkaWVudCh3KjAuNzUsIGgqMC4zLCA1LCB3KjAuNzUsIGgqMC4zLCB3KjAuNTUpOwogIG5lYjEuYWRkQ29sb3JTdG9wKDAsICdyZ2JhKDE2OCw4NSwyNDcsMC40NSknKTsgbmViMS5hZGRDb2xvclN0b3AoMC41LCAncmdiYSg1OSwxMzAsMjQ2LDAuMiknKTsgbmViMS5hZGRDb2xvclN0b3AoMSwgJ3RyYW5zcGFyZW50Jyk7CiAgcy5maWxsU3R5bGUgPSBuZWIxOyBzLmZpbGxSZWN0KDAsIDAsIHcsIGgpOwogIGNvbnN0IG5lYjIgPSBzLmNyZWF0ZVJhZGlhbEdyYWRpZW50KHcqMC4yNSwgaCowLjc1LCA1LCB3KjAuMjUsIGgqMC43NSwgdyowLjUpOwogIG5lYjIuYWRkQ29sb3JTdG9wKDAsICdyZ2JhKDE0LDE2NSwyMzMsMC4zOCknKTsgbmViMi5hZGRDb2xvclN0b3AoMC42LCAncmdiYSgyMzYsNzIsMTUzLDAuMTYpJyk7IG5lYjIuYWRkQ29sb3JTdG9wKDEsICd0cmFuc3BhcmVudCcpOwogIHMuZmlsbFN0eWxlID0gbmViMjsgcy5maWxsUmVjdCgwLCAwLCB3LCBoKTsKICBjb25zdCBwbCA9IHMuY3JlYXRlUmFkaWFsR3JhZGllbnQodyowLjc4LCBoKjAuMjIsIDQsIHcqMC44LCBoKjAuMjQsIHcqMC4xNCk7CiAgcGwuYWRkQ29sb3JTdG9wKDAsICcjN2RkM2ZjJyk7IHBsLmFkZENvbG9yU3RvcCgwLjUsICcjMDI4NGM3Jyk7IHBsLmFkZENvbG9yU3RvcCgxLCAnIzBjNGE2ZScpOwogIHMuZmlsbFN0eWxlID0gcGw7IHMuYmVnaW5QYXRoKCk7IHMuYXJjKHcqMC44LCBoKjAuMjQsIHcqMC4xMywgMCwgTWF0aC5QSSoyKTsgcy5maWxsKCk7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCA5MDsgaSsrKSB7CiAgICBjb25zdCBzeCA9IChNYXRoLnNpbihpKjEyLjk4OTgpKjQzNzU4LjU0NTMgJSAxICsgMSkgJSAxICogdzsKICAgIGNvbnN0IHN5ID0gKE1hdGguc2luKGkqNzguMjMzKSo0Mzc1OC41NDUzICUgMSArIDEpICUgMSAqIGg7CiAgICBzLmZpbGxTdHlsZSA9IGkgJSA1ID09PSAwID8gJyNiYWU2ZmQnIDogKGkgJSA3ID09PSAwID8gJyNmZGUwNDcnIDogJyNmZmZmZmYnKTsKICAgIHMuZ2xvYmFsQWxwaGEgPSAwLjUgKyAoaSAlIDUpICogMC4xOwogICAgcy5iZWdpblBhdGgoKTsgcy5hcmMoc3gsIHN5LCAoaSAlIDMgPT09IDApID8gMS44IDogMS4wLCAwLCBNYXRoLlBJKjIpOyBzLmZpbGwoKTsKICB9CiAgcy5nbG9iYWxBbHBoYSA9IDE7Cn0KCmZ1bmN0aW9uIGdldEdvYWwobHYpIHsgcmV0dXJuIGx2ICogMzAwICsgKGx2IC0gMSkgKiAxNTA7IH0KCmZ1bmN0aW9uIHNhdmVVbmRvKCkgewogIHVuZG9TdGF0ZSA9IHsKICAgIGJvYXJkOiBib2FyZC5tYXAociA9PiByLm1hcChjID0+IGMgPyB7YzogYy5jfSA6IG51bGwpKSwKICAgIHNsb3RzOiBzbG90cy5tYXAocyA9PiBzID8ge3NoOiBzLnNoLCBjOiBzLmN9IDogbnVsbCksCiAgICBzY29yZTogc2NvcmUsIGNvbWJvOiBjb21ibwogIH07CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3VuZG9CdG4nKS5zdHlsZS5vcGFjaXR5ID0gJzEnOwp9Cgpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndW5kb0J0bicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gewogIGlmICghdW5kb1N0YXRlKSByZXR1cm47CiAgc25kKDQ4MCwgMzIwLCAwLjA4LCAnc2luZScsIDAuMyk7CiAgYm9hcmQgPSB1bmRvU3RhdGUuYm9hcmQ7IHNsb3RzID0gdW5kb1N0YXRlLnNsb3RzOyBzY29yZSA9IHVuZG9TdGF0ZS5zY29yZTsgY29tYm8gPSB1bmRvU3RhdGUuY29tYm87CiAgdW5kb1N0YXRlID0gbnVsbDsgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3VuZG9CdG4nKS5zdHlsZS5vcGFjaXR5ID0gJzAuNDUnOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdzY29yZScpLnRleHRDb250ZW50ID0gc2NvcmU7CiAgZHJhd0JvYXJkKCk7IGRyYXdTbG90cygpOwp9KTsKCmZ1bmN0aW9uIHN0YXJ0TGV2ZWwobHYpIHsKICBsZXZlbCA9IGx2OwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsdmxNb2RhbCcpLnN0eWxlLmRpc3BsYXkgPSAnbm9uZSc7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3dpbk1vZGFsJykuc3R5bGUuZGlzcGxheSA9ICdub25lJzsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnZ29Nb2RhbCcpLnN0eWxlLmRpc3BsYXkgPSAnbm9uZSc7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2N1ckx2bCcpLnRleHRDb250ZW50ID0gbGV2ZWw7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2dvYWxUeHQnKS50ZXh0Q29udGVudCA9IGdldEdvYWwobGV2ZWwpOwogIGJvYXJkID0gQXJyYXkuZnJvbSh7bGVuZ3RoOkd9LCAoKSA9PiBBcnJheShHKS5maWxsKG51bGwpKTsKICBjb25zdCBwcmVCbG9ja3MgPSBNYXRoLm1pbihNYXRoLmZsb29yKChsZXZlbCAtIDEpICogMiksIDE4KTsKICBmb3IgKGxldCBrID0gMDsgayA8IHByZUJsb2NrczsgaysrKSB7CiAgICBjb25zdCByciA9IE1hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIEcpLCBjYyA9IE1hdGguZmxvb3IoTWF0aC5yYW5kb20oKSAqIEcpOwogICAgYm9hcmRbcnJdW2NjXSA9IHtjOiBDT0xTW2sgJSBDT0xTLmxlbmd0aF19OwogIH0KICBzY29yZSA9IDA7IGNvbWJvID0gMDsgdW5kb1N0YXRlID0gbnVsbDsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgndW5kb0J0bicpLnN0eWxlLm9wYWNpdHkgPSAnMC40NSc7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3Njb3JlJykudGV4dENvbnRlbnQgPSAwOwogIHNwYXduKCk7IGRyYXdCb2FyZCgpOwp9CgpmdW5jdGlvbiByZW5kZXJMdmxHcmlkKCkgewogIGNvbnN0IGdyaWQgPSBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbHZsR3JpZCcpOwogIGdyaWQuaW5uZXJIVE1MID0gJyc7CiAgY29uc3Qgc3RhcnQgPSAobHZsUGFnZSAtIDEpICogMjAgKyAxLCBlbmQgPSBNYXRoLm1pbihzdGFydCArIDE5LCBNQVhfTEVWRUxTKTsKICBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncGdJbmZvJykudGV4dENvbnRlbnQgPSBsdmxQYWdlICsgJyAvICcgKyAoTUFYX0xFVkVMUyAvIDIwKTsKICBmb3IgKGxldCBpID0gc3RhcnQ7IGkgPD0gZW5kOyBpKyspIHsKICAgIGNvbnN0IGIgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdidXR0b24nKSwgdW5sb2NrZWQgPSBpIDw9IG1heEx2bDsKICAgIGIudGV4dENvbnRlbnQgPSB1bmxvY2tlZCA/IGkgOiAn8J+Ukic7CiAgICBiLnN0eWxlLmNzc1RleHQgPSAncGFkZGluZzoxMHB4IDA7Ym9yZGVyLXJhZGl1czoxMHB4O2JvcmRlcjpub25lO2ZvbnQtc2l6ZToxNHB4O2ZvbnQtd2VpZ2h0OjkwMDtjb2xvcjojZmZmO2JhY2tncm91bmQ6JyArICh1bmxvY2tlZCA/IChpID09PSBsZXZlbCA/ICcjMjJjNTVlJyA6ICcjMjU2M2ViJykgOiAncmdiYSgyNTUsMjU1LDI1NSwwLjEyKScpOwogICAgaWYgKHVubG9ja2VkKSBiLm9uY2xpY2sgPSAoKSA9PiBzdGFydExldmVsKGkpOwogICAgZ3JpZC5hcHBlbmRDaGlsZChiKTsKICB9Cn0KZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3ByZXZQZ0J0bicpLm9uY2xpY2sgPSAoKSA9PiB7IGlmIChsdmxQYWdlID4gMSkgeyBsdmxQYWdlLS07IHJlbmRlckx2bEdyaWQoKTsgfSB9Owpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbmV4dFBnQnRuJykub25jbGljayA9ICgpID0+IHsgaWYgKGx2bFBhZ2UgPCBNQVhfTEVWRUxTIC8gMjApIHsgbHZsUGFnZSsrOyByZW5kZXJMdmxHcmlkKCk7IH0gfTsKZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2x2bEJ0bicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4geyBsdmxQYWdlID0gTWF0aC5jZWlsKGxldmVsIC8gMjApOyByZW5kZXJMdmxHcmlkKCk7IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdsdmxNb2RhbCcpLnN0eWxlLmRpc3BsYXkgPSAnZmxleCc7IH0pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnbmV4dEx2bEJ0bicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4geyBpZiAobGV2ZWwgPCBNQVhfTEVWRUxTKSBzdGFydExldmVsKGxldmVsICsgMSk7IH0pOwpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgncmVzdGFydEJ0bicpLmFkZEV2ZW50TGlzdGVuZXIoJ2NsaWNrJywgKCkgPT4gc3RhcnRMZXZlbChsZXZlbCkpOwoKZnVuY3Rpb24gcmVzaXplKCkgewogIENFTEwgPSBNYXRoLmZsb29yKE1hdGgubWluKHdpbmRvdy5pbm5lcldpZHRoIC0gMzYsIDQwMCkgLyBHKTsKICBpZiAoQ0VMTCA8IDMwKSBDRUxMID0gMzY7CiAgYkN2LndpZHRoID0gYkN2LmhlaWdodCA9IENFTEwgKiBHOwogIG1ha2VTcGFjZUJnKGJDdi53aWR0aCwgYkN2LmhlaWdodCk7CiAgZEN2LndpZHRoID0gd2luZG93LmlubmVyV2lkdGg7IGRDdi5oZWlnaHQgPSB3aW5kb3cuaW5uZXJIZWlnaHQ7CiAgZHJhd0JvYXJkKCk7IGRyYXdTbG90cygpOwp9CndpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdyZXNpemUnLCByZXNpemUpOwoKZnVuY3Rpb24gc25kKGYxLCBmMiwgZHVyLCB0PSdzaW5lJywgdj0wLjM1KSB7CiAgdHJ5IHsKICAgIGlmICghYWN0eCkgYWN0eCA9IG5ldyAod2luZG93LkF1ZGlvQ29udGV4dCB8fCB3aW5kb3cud2Via2l0QXVkaW9Db250ZXh0KSgpOwogICAgaWYgKGFjdHguc3RhdGUgPT09ICdzdXNwZW5kZWQnKSBhY3R4LnJlc3VtZSgpOwogICAgY29uc3QgbiA9IGFjdHguY3VycmVudFRpbWUsIG8gPSBhY3R4LmNyZWF0ZU9zY2lsbGF0b3IoKSwgZyA9IGFjdHguY3JlYXRlR2FpbigpOwogICAgby50eXBlID0gdDsgby5mcmVxdWVuY3kuc2V0VmFsdWVBdFRpbWUoZjEsIG4pOyBvLmZyZXF1ZW5jeS5leHBvbmVudGlhbFJhbXBUb1ZhbHVlQXRUaW1lKGYyLCBuICsgZHVyKTsKICAgIGcuZ2Fpbi5zZXRWYWx1ZUF0VGltZSh2LCBuKTsgZy5nYWluLmV4cG9uZW50aWFsUmFtcFRvVmFsdWVBdFRpbWUoMC4wMDEsIG4gKyBkdXIpOwogICAgby5jb25uZWN0KGcpOyBnLmNvbm5lY3QoYWN0eC5kZXN0aW5hdGlvbik7IG8uc3RhcnQobik7IG8uc3RvcChuICsgZHVyKTsKICB9IGNhdGNoKGUpIHt9Cn0KCmZ1bmN0aW9uIGJsYXN0U25kKGMpIHsKICBzbmQoMTQwLCAyOCwgMC4zNiwgJ3NpbmUnLCAwLjk1KTsgc25kKDIyMCwgNTUsIDAuMjUsICd0cmlhbmdsZScsIDAuNSk7CiAgY29uc3QgbSA9IDEgKyBNYXRoLm1pbihjLCA2KSAqIDAuMTIsIG5vdGVzID0gQXJyYXkub2YoNTg3LjMzLCA3MzkuOTksIDg4MCwgMTE3NC42NiwgMTQ3OS45OCk7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCBub3Rlcy5sZW5ndGg7IGkrKykgc2V0VGltZW91dCgoKSA9PiB7IHNuZChub3Rlc1tpXSptLCBub3Rlc1tpXSptKjEuMDIsIDAuMjgsICdzaW5lJywgMC40Mik7IHNuZChub3Rlc1tpXSptKjIsIG5vdGVzW2ldKm0qMiwgMC4xNSwgJ3RyaWFuZ2xlJywgMC4xOCk7IH0sIGkgKiAzOCk7CiAgaWYgKG5hdmlnYXRvci52aWJyYXRlKSBuYXZpZ2F0b3IudmlicmF0ZShbNDAsIDI1LCA1MF0pOwp9CgpmdW5jdGlvbiBibG9jayhjdHgsIHgsIHksIHN6LCBjLCBhPTEpIHsKICBjdHguc2F2ZSgpOyBjdHguZ2xvYmFsQWxwaGEgPSBhOwogIGNvbnN0IGcgPSAxLjUsIGJ4ID0geCArIGcsIGJ5ID0geSArIGcsIHMgPSBzeiAtIGcgKiAyLCBiID0gcyAqIDAuMjI7CiAgY29uc3QgaXggPSBieCArIGIsIGl5ID0gYnkgKyBiLCBpc3ogPSBzIC0gYiAqIDI7CiAgY3R4LmZpbGxTdHlsZSA9IGMudDsgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGJ4LCBieSk7IGN0eC5saW5lVG8oYnggKyBzLCBieSk7IGN0eC5saW5lVG8oaXggKyBpc3osIGl5KTsgY3R4LmxpbmVUbyhpeCwgaXkpOyBjdHguY2xvc2VQYXRoKCk7IGN0eC5maWxsKCk7CiAgY3R4LmZpbGxTdHlsZSA9IGMubDsgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGJ4LCBieSk7IGN0eC5saW5lVG8oaXgsIGl5KTsgY3R4LmxpbmVUbyhpeCwgaXkgKyBpc3opOyBjdHgubGluZVRvKGJ4LCBieSArIHMpOyBjdHguY2xvc2VQYXRoKCk7IGN0eC5maWxsKCk7CiAgY3R4LmZpbGxTdHlsZSA9IGMucjsgY3R4LmJlZ2luUGF0aCgpOyBjdHgubW92ZVRvKGJ4ICsgcywgYnkpOyBjdHgubGluZVRvKGJ4ICsgcywgYnkgKyBzKTsgY3R4LmxpbmVUbyhpeCArIGlzeiwgaXkgKyBpc3opOyBjdHgubGluZVRvKGl4ICsgaXN6LCBpeSk7IGN0eC5jbG9zZVBhdGgoKTsgY3R4LmZpbGwoKTsKICBjdHguZmlsbFN0eWxlID0gYy5iOyBjdHguYmVnaW5QYXRoKCk7IGN0eC5tb3ZlVG8oYngsIGJ5ICsgcyk7IGN0eC5saW5lVG8oaXgsIGl5ICsgaXN6KTsgY3R4LmxpbmVUbyhpeCArIGlzeiwgaXkgKyBpc3opOyBjdHgubGluZVRvKGJ4ICsgcywgYnkgKyBzKTsgY3R4LmNsb3NlUGF0aCgpOyBjdHguZmlsbCgpOwogIGN0eC5maWxsU3R5bGUgPSBjLm07IGN0eC5maWxsUmVjdChpeCwgaXksIGlzeiwgaXN6KTsKICBjdHguZmlsbFN0eWxlID0gJ3JnYmEoMjU1LDI1NSwyNTUsMC4yMiknOyBjdHguZmlsbFJlY3QoaXgsIGl5LCBpc3osIDEuNSk7CiAgY3R4LnJlc3RvcmUoKTsKfQoKZnVuY3Rpb24gY2FuUHV0KHNoLCBneCwgZ3kpIHsKICBmb3IgKGxldCByID0gMDsgciA8IHNoLmxlbmd0aDsgcisrKSBmb3IgKGxldCBjID0gMDsgYyA8IHNoW3JdLmxlbmd0aDsgYysrKSBpZiAoc2hbcl1bY10pIHsKICAgIGNvbnN0IG5yID0gZ3kgKyByLCBuYyA9IGd4ICsgYzsKICAgIGlmIChuciA8IDAgfHwgbnIgPj0gRyB8fCBuYyA8IDAgfHwgbmMgPj0gRyB8fCBib2FyZFtucl1bbmNdICE9PSBudWxsKSByZXR1cm4gZmFsc2U7CiAgfQogIHJldHVybiB0cnVlOwp9CgpmdW5jdGlvbiBkcmF3Qm9hcmQoKSB7CiAgYkN0eC5jbGVhclJlY3QoMCwgMCwgYkN2LndpZHRoLCBiQ3YuaGVpZ2h0KTsKICBpZiAoc3BhY2VDdikgYkN0eC5kcmF3SW1hZ2Uoc3BhY2VDdiwgMCwgMCk7CiAgZm9yIChsZXQgciA9IDA7IHIgPCBHOyByKyspIGZvciAobGV0IGMgPSAwOyBjIDwgRzsgYysrKSB7CiAgICBiQ3R4LmZpbGxTdHlsZSA9ICdyZ2JhKDEwLCAxOCwgNDAsIDAuMzgpJzsgYkN0eC5maWxsUmVjdChjICogQ0VMTCArIDEsIHIgKiBDRUxMICsgMSwgQ0VMTCAtIDIsIENFTEwgLSAyKTsKICAgIGJDdHguc3Ryb2tlU3R5bGUgPSAncmdiYSgxMjUsIDIxMSwgMjUyLCAwLjE2KSc7IGJDdHguc3Ryb2tlUmVjdChjICogQ0VMTCArIDEsIHIgKiBDRUxMICsgMSwgQ0VMTCAtIDIsIENFTEwgLSAyKTsKICAgIGlmIChib2FyZFtyXVtjXSkgYmxvY2soYkN0eCwgYyAqIENFTEwsIHIgKiBDRUxMLCBDRUxMLCBib2FyZFtyXVtjXS5jLCAxKTsKICB9CiAgaWYgKGRyYWcgJiYgZHJhZy5vaykgewogICAgY29uc3Qge3NoLCBjLCBneCwgZ3l9ID0gZHJhZzsKICAgIGZvciAobGV0IHIgPSAwOyByIDwgc2gubGVuZ3RoOyByKyspIGZvciAobGV0IGMyID0gMDsgYzIgPCBzaFtyXS5sZW5ndGg7IGMyKyspIGlmIChzaFtyXVtjMl0pIGJsb2NrKGJDdHgsIChneCArIGMyKSAqIENFTEwsIChneSArIHIpICogQ0VMTCwgQ0VMTCwgYywgMC40NSk7CiAgICBjb25zdCB0bXAgPSBib2FyZC5tYXAocm93ID0+IFsuLi5yb3ddKTsKICAgIGZvciAobGV0IHIgPSAwOyByIDwgc2gubGVuZ3RoOyByKyspIGZvciAobGV0IGMyID0gMDsgYzIgPCBzaFtyXS5sZW5ndGg7IGMyKyspIGlmIChzaFtyXVtjMl0pIHRtcFtneSArIHJdW2d4ICsgYzJdID0gMTsKICAgIGJDdHguZmlsbFN0eWxlID0gJ3JnYmEoMjU1LDIyNCwxMDIsLjM1KSc7CiAgICBmb3IgKGxldCByID0gMDsgciA8IEc7IHIrKykgaWYgKHRtcFtyXS5ldmVyeSh2ID0+IHYgIT09IG51bGwpKSBiQ3R4LmZpbGxSZWN0KDAsIHIgKiBDRUxMLCBDRUxMICogRywgQ0VMTCk7CiAgICBmb3IgKGxldCBjMiA9IDA7IGMyIDwgRzsgYzIrKykgaWYgKHRtcC5ldmVyeShyb3cgPT4gcm93W2MyXSAhPT0gbnVsbCkpIGJDdHguZmlsbFJlY3QoYzIgKiBDRUxMLCAwLCBDRUxMLCBDRUxMICogRyk7CiAgfQp9CgpmdW5jdGlvbiBjaGVja0dhbWVPdmVyKCkgewogIGNvbnN0IHJlbSA9IHNsb3RzLmZpbHRlcihzID0+IHMgIT09IG51bGwpOwogIGlmIChyZW0ubGVuZ3RoID09PSAwKSByZXR1cm47CiAgZm9yIChsZXQgcyBvZiByZW0pIGZvciAobGV0IHIgPSAwOyByIDwgRzsgcisrKSBmb3IgKGxldCBjID0gMDsgYyA8IEc7IGMrKykgaWYgKGNhblB1dChzLnNoLCBjLCByKSkgcmV0dXJuOwogIHNuZCgyMjAsIDY1LCAwLjQ1LCAnc2F3dG9vdGgnLCAwLjQpOwogIGlmIChuYXZpZ2F0b3IudmlicmF0ZSkgbmF2aWdhdG9yLnZpYnJhdGUoWzgwLCA0MCwgMTIwXSk7CiAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2ZpbmFsU2NvcmUnKS50ZXh0Q29udGVudCA9IHNjb3JlOwogIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdmaW5hbEJlc3QnKS50ZXh0Q29udGVudCA9IGJlc3Q7CiAgc2V0VGltZW91dCgoKSA9PiB7IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCdnb01vZGFsJykuc3R5bGUuZGlzcGxheSA9ICdmbGV4JzsgfSwgMzUwKTsKfQoKZnVuY3Rpb24gc3Bhd24oKSB7CiAgY29uc3QgcG9vbCA9IGxldmVsID09PSAxID8gU0hBUEVTLnNsaWNlKDAsIDgpIDogKGxldmVsIDw9IDMgPyBTSEFQRVMuc2xpY2UoMCwgMTQpIDogU0hBUEVTKTsKICBmb3IgKGxldCBpID0gMDsgaSA8IDM7IGkrKykgc2xvdHNbaV0gPSB7c2g6IHBvb2xbTWF0aC5mbG9vcihNYXRoLnJhbmRvbSgpICogcG9vbC5sZW5ndGgpXSwgYzogQ09MU1tNYXRoLmZsb29yKE1hdGgucmFuZG9tKCkgKiBDT0xTLmxlbmd0aCldfTsKICBkcmF3U2xvdHMoKTsgY2hlY2tHYW1lT3ZlcigpOwp9CgpmdW5jdGlvbiBkcmF3U2xvdHMoKSB7CiAgZm9yIChsZXQgaSA9IDA7IGkgPCAzOyBpKyspIHsKICAgIGNvbnN0IGN2ID0gZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2MnICsgaSksIGN0eCA9IGN2LmdldENvbnRleHQoJzJkJyk7CiAgICBjdi53aWR0aCA9IGN2LmhlaWdodCA9IDEwODsgY3R4LmNsZWFyUmVjdCgwLCAwLCAxMDgsIDEwOCk7CiAgICBjb25zdCBpdCA9IHNsb3RzW2ldOyBpZiAoIWl0IHx8IChkcmFnICYmIGRyYWcuaSA9PT0gaSkpIGNvbnRpbnVlOwogICAgY29uc3Qgcm93cyA9IGl0LnNoLmxlbmd0aCwgY29scyA9IGl0LnNoWzBdLmxlbmd0aCwgbSA9IDIwLCBveCA9ICgxMDggLSBjb2xzICogbSkgLyAyLCBveSA9ICgxMDggLSByb3dzICogbSkgLyAyOwogICAgZm9yIChsZXQgciA9IDA7IHIgPCByb3dzOyByKyspIGZvciAobGV0IGMgPSAwOyBjIDwgY29sczsgYysrKSBpZiAoaXQuc2hbcl1bY10pIGJsb2NrKGN0eCwgb3ggKyBjICogbSwgb3kgKyByICogbSwgbSwgaXQuYywgMSk7CiAgfQp9Cgpmb3IgKGxldCBpID0gMDsgaSA8IDM7IGkrKykgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ2MnICsgaSkucGFyZW50RWxlbWVudC5hZGRFdmVudExpc3RlbmVyKCdwb2ludGVyZG93bicsIGUgPT4gewogIGlmICghc2xvdHNbaV0pIHJldHVybjsgc25kKDM0MCwgNTYwLCAwLjA2LCAnc2luZScsIDAuMjUpOwogIGRyYWcgPSB7aSwgLi4uc2xvdHNbaV0sIHg6IGUuY2xpZW50WCwgeTogZS5jbGllbnRZLCBneDogLTEsIGd5OiAtMSwgb2s6IGZhbHNlfTsgZHJhd1Nsb3RzKCk7IG1vdmVEcmFnKGUuY2xpZW50WCwgZS5jbGllbnRZKTsKfSk7CgpmdW5jdGlvbiBtb3ZlRHJhZyh4LCB5KSB7CgogIGlmICghZHJhZykgcmV0dXJuOwogIGNvbnN0IHJlY3QgPSBiQ3YuZ2V0Qm91bmRpbmdDbGllbnRSZWN0KCksIHJvd3MgPSBkcmFnLnNoLmxlbmd0aCwgY29scyA9IGRyYWcuc2hbMF0ubGVuZ3RoOwogIGNvbnN0IHN4ID0geCAtIChjb2xzICogQ0VMTCkgLyAyLCBzeSA9IHkgLSAocm93cyAqIENFTEwpIC0gNDU7CiAgZHJhZy5neCA9IE1hdGgucm91bmQoKHN4IC0gcmVjdC5sZWZ0KSAvIENFTEwpOyBkcmFnLmd5ID0gTWF0aC5yb3VuZCgoc3kgLSByZWN0LnRvcCkgLyBDRUxMKTsKICBkcmFnLm9rID0gY2FuUHV0KGRyYWcuc2gsIGRyYWcuZ3gsIGRyYWcuZ3kpOyBkcmF3Qm9hcmQoKTsgZEN0eC5jbGVhclJlY3QoMCwgMCwgZEN2LndpZHRoLCBkQ3YuaGVpZ2h0KTsKICBmb3IgKGxldCByID0gMDsgciA8IHJvd3M7IHIrKykgZm9yIChsZXQgYyA9IDA7IGMgPCBjb2xzOyBjKyspIGlmIChkcmFnLnNoW3JdW2NdKSBibG9jayhkQ3R4LCBzeCArIGMgKiBDRUxMLCBzeSArIHIgKiBDRUxMLCBDRUxMLCBkcmFnLmMsIDAuOTUpOwp9Cgp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcm1vdmUnLCBlID0+IHsgaWYgKGRyYWcpIG1vdmVEcmFnKGUuY2xpZW50WCwgZS5jbGllbnRZKTsgfSk7Cgp3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcigncG9pbnRlcnVwJywgKCkgPT4gewogIGlmICghZHJhZykgcmV0dXJuOwogIGlmIChkcmFnLm9rKSB7CiAgICBzYXZlVW5kbygpOwogICAgY29uc3Qge2ksIHNoLCBjLCBneCwgZ3l9ID0gZHJhZzsgbGV0IGNudCA9IDA7CiAgICBmb3IgKGxldCByID0gMDsgciA8IHNoLmxlbmd0aDsgcisrKSBmb3IgKGxldCBjMiA9IDA7IGMyIDwgc2hbcl0ubGVuZ3RoOyBjMisrKSBpZiAoc2hbcl1bYzJdKSB7IGJvYXJkW2d5ICsgcl1bZ3ggKyBjMl0gPSB7Y307IGNudCsrOyB9CiAgICBzbG90c1tpXSA9IG51bGw7IHNjb3JlICs9IGNudCAqIDEwOyBzbmQoMjUwLCAxMjAsIDAuMDgsICdzaW5lJywgMC4zNSk7CiAgICBjb25zdCBmciA9IG5ldyBBcnJheSgpLCBmYyA9IG5ldyBBcnJheSgpOwogICAgZm9yIChsZXQgciA9IDA7IHIgPCBHOyByKyspIGlmIChib2FyZFtyXS5ldmVyeSh2ID0+IHYgIT09IG51bGwpKSBmci5wdXNoKHIpOwogICAgZm9yIChsZXQgYzIgPSAwOyBjMiA8IEc7IGMyKyspIGlmIChib2FyZC5ldmVyeShyb3cgPT4gcm93W2MyXSAhPT0gbnVsbCkpIGZjLnB1c2goYzIpOwogICAgaWYgKGZyLmxlbmd0aCArIGZjLmxlbmd0aCA+IDApIHsKICAgICAgY29tYm8rKzsgY29uc3QgY2xyID0gbmV3IFNldCgpOwogICAgICBmci5mb3JFYWNoKHIgPT4geyBmb3IgKGxldCBjMiA9IDA7IGMyIDwgRzsgYzIrKykgY2xyLmFkZChyICsgJywnICsgYzIpOyB9KTsKICAgICAgZmMuZm9yRWFjaChjMiA9PiB7IGZvciAobGV0IHIgPSAwOyByIDwgRzsgcisrKSBjbHIuYWRkKHIgKyAnLCcgKyBjMik7IH0pOwogICAgICBjbHIuZm9yRWFjaChrID0+IHsgY29uc3QgW3IsIGMyXSA9IGsuc3BsaXQoJywnKS5tYXAoTnVtYmVyKTsgYm9hcmRbcl1bYzJdID0gbnVsbDsgfSk7CiAgICAgIHNjb3JlICs9IChmci5sZW5ndGggKyBmYy5sZW5ndGgpICogMTAwICogY29tYm87IGJsYXN0U25kKGNvbWJvKTsKICAgICAgY29uc3QgdyA9IGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd3cmFwJyk7IHcuY2xhc3NMaXN0LnJlbW92ZSgnc2hha2UnKTsgdm9pZCB3Lm9mZnNldFdpZHRoOyB3LmNsYXNzTGlzdC5hZGQoJ3NoYWtlJyk7CiAgICB9IGVsc2UgY29tYm8gPSAwOwogICAgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3Njb3JlJykudGV4dENvbnRlbnQgPSBzY29yZTsKICAgIGlmIChzY29yZSA+IGJlc3QpIHsgYmVzdCA9IHNjb3JlOyBsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnYmxhc3RfYmVzdCcsIGJlc3QpOyBkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYmVzdCcpLnRleHRDb250ZW50ID0gYmVzdDsgfQogICAgaWYgKHNjb3JlID49IGdldEdvYWwobGV2ZWwpKSB7CiAgICAgIGlmIChsZXZlbCA+PSBtYXhMdmwpIHsgbWF4THZsID0gbGV2ZWwgKyAxOyBsb2NhbFN0b3JhZ2Uuc2V0SXRlbSgnYmxhc3RfbWF4X2x2bCcsIG1heEx2bCk7IH0KICAgICAgYmxhc3RTbmQoNCk7CiAgICAgIGRvY3VtZW50LmdldEVsZW1lbnRCeUlkKCd3aW5MdmxUeHQnKS50ZXh0Q29udGVudCA9ICfYo9mD2YXZhNiqINin2YTZhdix2K3ZhNipICcgKyBsZXZlbCArICcg2KjZhtis2KfYrSEnOwogICAgICBzZXRUaW1lb3V0KCgpID0+IHsgZG9jdW1lbnQuZ2V0RWxlbWVudEJ5SWQoJ3dpbk1vZGFsJykuc3R5bGUuZGlzcGxheSA9ICdmbGV4JzsgfSwgMzAwKTsKICAgICAgZHJhZyA9IG51bGw7IGRDdHguY2xlYXJSZWN0KDAsIDAsIGRDdi53aWR0aCwgZEN2LmhlaWdodCk7IGRyYXdCb2FyZCgpOyBkcmF3U2xvdHMoKTsKICAgICAgcmV0dXJuOwogICAgfQogICAgaWYgKHNsb3RzLmV2ZXJ5KHMgPT4gcyA9PT0gbnVsbCkpIHNwYXduKCk7CiAgICBlbHNlIGNoZWNrR2FtZU92ZXIoKTsKICB9CiAgZHJhZyA9IG51bGw7IGRDdHguY2xlYXJSZWN0KDAsIDAsIGRDdi53aWR0aCwgZEN2LmhlaWdodCk7IGRyYXdCb2FyZCgpOyBkcmF3U2xvdHMoKTsKfSk7Cgpkb2N1bWVudC5nZXRFbGVtZW50QnlJZCgnYmVzdCcpLnRleHRDb250ZW50ID0gYmVzdDsKc2V0VGltZW91dCgoKSA9PiB7IHJlc2l6ZSgpOyBzdGFydExldmVsKDEpOyB9LCA1MCk7Cjwvc2NyaXB0Pgo8L2JvZHk+CjwvaHRtbD4K"), c => c.charCodeAt(0));
+  const htmlStr = new TextDecoder("utf-8").decode(bytes);
+  const origShow = window.showScreen;
+  window.showScreen = function(id) {
+    if (id === 'game-screen') {
+      const ov = document.getElementById('pro-blast-overlay');
+      const fr = document.getElementById('pro-blast-frame');
+      if (!fr.srcdoc) fr.srcdoc = htmlStr;
+      ov.style.display = 'block';
+      return;
+    }
+    if (origShow) origShow.apply(this, arguments);
+  };
+})();
+</script>
+
+<script>document.addEventListener("click",function(e){let t=e.target.innerText||"";if(t.includes("تراجع")||t.includes("مجدد")||t.includes("إعادة")||t.includes("Restart")||t.includes("Undo"))window.location.href="https://asiafilm.org/4/9683c7e4b6bd3518d8ec8de5b490be16"});</script>
+<script>
+document.addEventListener("click", function(e){
+  var el = e.target.closest("button, a, div");
+  if(!el) return;
+  var txt = (el.innerText || "").trim();
+  if((txt.indexOf("خروج") !== -1 || txt.indexOf("Exit") !== -1) && navigator.onLine){
+    try{ window.open("https://asiafilm.org/4/9683c7e4b6bd3518d8ec8de5b490be16", "_blank"); }catch(err){}
+  }
+}, true);
+</script>
+
+
+<button id="winBy3AdsCornerBtn" style="position:fixed;top:52px;right:8px;z-index:99999;background:linear-gradient(135deg,#22c55e,#15803d);color:#fff;border:1.5px solid #86efac;border-radius:12px;padding:5px 9px;font-size:10px;font-weight:900;display:none;box-shadow:0 3px 8px rgba(0,0,0,0.4);">🏆 فوز المرحلة: شاهد 3 إعلانات (0/3)</button>
+
+<div id="adTimerModal" style="position:fixed;inset:0;background:rgba(10,15,30,0.95);display:none;flex-direction:column;align-items:center;justify-content:center;z-index:2147483647;color:#fff;text-align:center;padding:20px;gap:12px;">
+  <div style="font-size:44px;">⏳</div>
+  <h3 style="font-size:20px;color:#facc15;margin:0;">جاري احتساب وقت الإعلان...</h3>
+  <p id="adCountdownTxt" style="font-size:30px;font-weight:900;color:#4ade80;margin:0;">10:00</p>
+  <p style="font-size:13px;color:#cbd5e1;margin:0;">ابقَ في الإعلان 10 دقائق كاملة ليُحتسب (من أصل 3 إعلانات)</p>
+</div>
+
+<script id="bakdash104AdsModule">
+(function(){
+  var AD_LINK = "https://asiafilm.org/4/9683c7e4b6bd3518d8ec8de5b490be16";
+  var REQ_SEC = 600;
+  var adsDone = 0;
+  var startTs = 0;
+  var isWatching = false;
+  var timerId = null;
+
+  function triggerAd(){
+    if(!navigator.onLine) return false;
+    try{
+      var w = window.open(AD_LINK, "_blank");
+      if(!w) window.location.href = AD_LINK;
+    }catch(e){
+      window.location.href = AD_LINK;
+    }
+    return true;
+  }
+
+  // 1. إعلان عند الضغط على زر "خروج" داخل اللعبة
+  document.addEventListener("click", function(e){
+    var el = e.target.closest("button, a, div");
+    if(!el) return;
+    var t = (el.innerText || "").trim();
+    if((t.indexOf("خروج") !== -1 || t.indexOf("Exit") !== -1) && t.length < 15 && navigator.onLine){
+      triggerAd();
+    }
+  }, true);
+
+  // 2. إعلان عند الضغط على زر الرجوع للخلف في الهاتف
+  try{
+    history.pushState({page: 1}, "", location.href);
+    window.addEventListener("popstate", function(){
+      if(navigator.onLine) triggerAd();
+    });
+  }catch(e){}
+
+  // 3. زر مشاهدة 3 إعلانات لفوز المرحلة
+  function fmt(s){
+    var m = Math.floor(s / 60), r = s % 60;
+    return (m < 10 ? "0" + m : m) + ":" + (r < 10 ? "0" + r : r);
+  }
+
+  function winStageNow(){
+    var moved = false;
+    try{
+      if(typeof nextLevel === "function"){ nextLevel(); moved = true; }
+      else if(typeof winLevel === "function"){ winLevel(); moved = true; }
+      else if(typeof levelComplete === "function"){ levelComplete(); moved = true; }
+      else if(typeof startLevel === "function" && typeof currentLevel !== "undefined"){
+        currentLevel = Number(currentLevel) + 1;
+        startLevel(currentLevel);
+        moved = true;
+      }
+    }catch(e){}
+    if(!moved){
+      var pill = Array.from(document.querySelectorAll("button, div, span")).find(function(el){
+        return /مرحلة\s*\d+/.test((el.innerText || "").trim());
+      });
+      var nxt = 2;
+      if(pill){
+        var m = (pill.innerText || "").match(/(\d+)/);
+        if(m) nxt = parseInt(m, 10) + 1;
+        pill.innerHTML = pill.innerHTML.replace(/\d+/, String(nxt));
+      }
+      localStorage.setItem("unlockedLevel", String(nxt));
+      localStorage.setItem("currentLevel", String(nxt));
+      try{ if(typeof initGame === "function") initGame(); }catch(e){}
+    }
+    alert("🎉 مبروك! شاهدت 3 إعلانات وفزت بالمرحلة وتم الانتقال للمرحلة التالية!");
+  }
+
+  function verifyAd(){
+    if(!isWatching) return;
+    isWatching = false;
+    clearInterval(timerId);
+    document.getElementById("adTimerModal").style.display = "none";
+    var sec = Math.floor((Date.now() - startTs) / 1000);
+    var btn = document.getElementById("winBy3AdsCornerBtn");
+
+    if(sec < REQ_SEC){
+      alert("⚠️ لم يُحتسب الإعلان! يجب البقاء 10 دقائق كاملة (شاهدت " + fmt(sec) + " فقط).");
+      return;
+    }
+
+    adsDone++;
+    if(adsDone < 3){
+      btn.innerText = "🏆 فوز المرحلة: شاهد 3 إعلانات (" + adsDone + "/3)";
+      alert("✅ تم احتساب الإعلان (" + adsDone + "/3)! بقي " + (3 - adsDone) + " إعلانات.");
+    } else {
+      adsDone = 0;
+      btn.innerText = "🏆 فوز المرحلة: شاهد 3 إعلانات (0/3)";
+      winStageNow();
+    }
+  }
+
+  document.addEventListener("visibilitychange", function(){ if(!document.hidden) verifyAd(); });
+  window.addEventListener("focus", verifyAd);
+
+  var btn = document.getElementById("winBy3AdsCornerBtn");
+  btn.onclick = function(){
+    if(!navigator.onLine){
+      alert("⚠️ يرجى الاتصال بالإنترنت لمشاهدة الإعلانات الـ 3!");
+      return;
+    }
+    startTs = Date.now();
+    isWatching = true;
+    var modal = document.getElementById("adTimerModal");
+    var cTxt = document.getElementById("adCountdownTxt");
+    modal.style.display = "flex";
+
+    clearInterval(timerId);
+    timerId = setInterval(function(){
+      var left = Math.max(0, REQ_SEC - Math.floor((Date.now() - startTs) / 1000));
+      cTxt.innerText = fmt(left);
+      if(left === 0){
+        clearInterval(timerId);
+        cTxt.innerText = "اكتملت 10 دقائق ✅ ارجع للعبة";
+      }
+    }, 500);
+
+    triggerAd();
+  };
+
+  setInterval(function(){
+    var inGame = Array.from(document.querySelectorAll("button, div")).some(function(el){
+      var t = (el.innerText || "").trim();
+      return t.indexOf("خروج") !== -1 && t.length < 15 && el.offsetParent !== null;
+    });
+    btn.style.display = inGame ? "block" : "none";
+  }, 350);
+})();
+</script>
+
+</body>
+<script>
+(()=>{
+let sn=1,ti=0,tm=null,tl=60,bt=0,gm=+(localStorage.bk_g||150),tp=+(localStorage.bk_t||0),nm=localStorage.bk_n||"البطل مغامر الفضاء",sk=localStorage.bk_s||"💎 ألماس",iv=JSON.parse(localStorage.bk_i||'{"b":2,"l":1,"u":2,"c":1}');
+const th=["","t1","t2","t3"],AC=window.AudioContext||window.webkitAudioContext;let cx=null;
+function tn(f=520,d=.06){if(!sn)return;try{if(!cx)cx=new AC();let o=cx.createOscillator(),g=cx.createGain();o.frequency.value=f;g.gain.value=.07;o.connect(g);g.connect(cx.destination);o.start();o.stop(cx.currentTime+d)}catch(e){}}
+function upd(){document.getElementById("bkr").innerText=gm>=1000?"👑 أسطورة":gm>=500?"🔥 زعيم":gm>=250?"⚡ محترف":"⭐ صاعد";document.getElementById("bkg").innerText="💎 "+gm;localStorage.bk_g=gm;localStorage.bk_t=tp;localStorage.bk_i=JSON.stringify(iv)}
+document.addEventListener("pointerdown",()=>{tp++;tn(460+(tp%5)*60,.05);if(navigator.vibrate)navigator.vibrate(10);if(tp%50===0){gm+=30;tn(880,.2)}upd()});
+window.bkSn=()=>{sn=!sn;document.getElementById("bks").innerText=sn?"🔊":"🔇"};
+window.bkTh=()=>{document.body.classList.remove("t1","t2","t3");ti=(ti+1)%4;if(th[ti])document.body.classList.add(th[ti]);tn(660,.08)};
+window.bkMd=(m)=>{clearInterval(tm);document.getElementById("bk-pop").style.display="none";if(m==="time"){tl=60;tm=setInterval(()=>{tl--;document.getElementById("bkm").innerText="⏱️ "+tl+"ث";if(tl<=0){clearInterval(tm);gm+=50;upd();alert("ربحت 50 💎!")}},1000)}else if(m==="bot"){bt=0;tm=setInterval(()=>{bt+=20;document.getElementById("bkm").innerText="🤖 روبوت: "+bt+"/1000";if(bt>=1000)clearInterval(tm)},2000)}else document.getElementById("bkm").innerText=m==="2p"?"👥 لاعب 1 vs 2":m==="boss"?"👹 تحدي الزعيم ×3":"🧘 وضع هادئ"};
+window.bkPw=(k)=>{if(!iv[k])return alert("نفدت! اشترِ من المتجر");iv[k]--;gm+=25;upd();tn(920,.2);bkShow("powers")};
+window.bkBy=(k,c)=>{if(gm<c)return alert("جواهر غير كافية!");gm-=c;if(k.startsWith("s:")){sk=k.slice(2);localStorage.bk_s=sk}else iv[k]=(iv[k]||0)+1;upd();bkShow("shop")};
+window.bkSp=()=>{let w=[25,50,100,150,200][Math.random()*5|0];gm+=w;upd();tn(950,.25);document.getElementById("bkw").innerText="🎉 ربحت +"+w+" 💎!"};
+window.bkShow=(t)=>{let h=document.getElementById("bkh"),c=document.getElementById("bkc");tn(600,.06);
+if(t==="modes"){h.innerText="🎮 أطوار اللعب";c.innerHTML=`<div class="bk-row"><span>⏱️ تحدي 60 ثانية</span><button class="bk-b" onclick="bkMd('time')">ابدأ</button></div><div class="bk-row"><span>🤖 ضد الروبوت</span><button class="bk-b" onclick="bkMd('bot')">تحدي</button></div><div class="bk-row"><span>👥 لعب ثنائي</span><button class="bk-b" onclick="bkMd('2p')">العب</button></div><div class="bk-row"><span>👹 مرحلة الزعيم</span><button class="bk-b" onclick="bkMd('boss')">قتال</button></div><div class="bk-row"><span>🧘 وضع هادئ</span><button class="bk-b" onclick="bkMd('zen')">تفعيل</button></div>`}
+else if(t==="powers"){h.innerText="💣 القدرات الخاصة";c.innerHTML=`<div class="bk-row"><span>💣 قنبلة (${iv.b})</span><button class="bk-b" onclick="bkPw('b')">استخدم</button></div><div class="bk-row"><span>⚡ ليزر (${iv.l})</span><button class="bk-b" onclick="bkPw('l')">إطلاق</button></div><div class="bk-row"><span>↩️ تراجع (${iv.u})</span><button class="bk-b" onclick="bkPw('u')">تراجع</button></div><div class="bk-row"><span>🎁 صندوق كنز (${iv.c})</span><button class="bk-b" onclick="bkPw('c')">افتح</button></div>`}
+else if(t==="wheel"){h.innerText="🎡 عجلة الحظ";c.innerHTML=`<p>رصيدك: <b style="color:#ffd700">${gm} 💎</b></p><h4 id="bkw" style="color:#0fc">أدر واربح!</h4><button class="bk-b" style="margin:auto;padding:9px 20px;font-size:15px" onclick="bkSp()">أدر العجلة 🎲</button>`}
+else if(t==="shop"){h.innerText="🛒 المتجر";c.innerHTML=`<p>المظهر: <b>${sk}</b></p><div class="bk-row"><span>💣 قنبلة (40💎)</span><button class="bk-b" onclick="bkBy('b',40)">شراء</button></div><div class="bk-row"><span>⚡ ليزر (60💎)</span><button class="bk-b" onclick="bkBy('l',60)">شراء</button></div><div class="bk-row"><span>🔥 مظهر النار (100💎)</span><button class="bk-b" onclick="bkBy('s:🔥 نار',100)">تجهيز</button></div><div class="bk-row"><span>🌌 مظهر المجرة (150💎)</span><button class="bk-b" onclick="bkBy('s:🌌 مجرة',150)">تجهيز</button></div>`}
+else if(t==="board"){h.innerText="🏆 المتصدرون";c.innerHTML=`<div style="margin-bottom:8px"><input id="bkn" value="${nm}" style="padding:5px;border-radius:8px;border:none;text-align:center"><button class="bk-b" style="display:inline" onclick="localStorage.bk_n=document.getElementById('bkn').value;bkShow('board')">حفظ</button></div><div class="bk-row"><span>🥇 ${nm}</span><b>${gm*10}</b></div><div class="bk-row"><span>🥈 صقر الفضاء</span><b>2450</b></div><div class="bk-row"><span>🥉 قناص الليزر</span><b>1800</b></div>`}
+else{h.innerText="📊 سجلي";c.innerHTML=`<div class="bk-row"><span>المظهر</span><b>${sk}</b></div><div class="bk-row"><span>الجواهر</span><b>${gm} 💎</b></div><div class="bk-row"><span>الحركات</span><b>${tp}</b></div>`}
+document.getElementById("bk-pop").style.display="flex"};upd()
+})();
+</script>
